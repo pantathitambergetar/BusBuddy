@@ -173,6 +173,15 @@ const ApiService = {
     async getActiveNebeng(wa, nama) {
         const q = wa ? `wa=${encodeURIComponent(wa)}` : `nama=${encodeURIComponent(nama || '')}`;
         return await this._fetch(`/nebeng/active?${q}`);
+    },
+    async getNebengNotifications(wa, nama) {
+        const params = [];
+        if (wa) params.push(`wa=${encodeURIComponent(wa)}`);
+        if (nama) params.push(`nama=${encodeURIComponent(nama)}`);
+        return await this._fetch(`/nebeng/notifications?${params.join('&')}`);
+    },
+    async sendNearbyPing(id) {
+        return await this._fetch(`/nebeng/${id}/nearby`, { method: 'POST' });
     }
 };
 

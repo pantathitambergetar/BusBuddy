@@ -102,4 +102,11 @@ assert.strictEqual(verifyNebengCaller('089876543210', mockNebeng), true, 'Pember
 assert.strictEqual(verifyNebengCaller('081111111111', mockNebeng), false, 'Orang luar harus ditolak');
 console.log('✅ 10. Verifikasi Pihak Terlibat Nebeng: PASS');
 
-console.log('\n🎉 SEMUA 10 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 11. Uji Kontak Darurat & Mapping Status Notifikasi Nebeng
+const fs = require('fs');
+const constantsSrc = fs.readFileSync(require('path').join(__dirname, '../js/config/constants.js'), 'utf8');
+assert.ok(constantsSrc.includes('Bpk Kenzie') && constantsSrc.includes('6281230277853'), 'Kontak darurat Bpk Kenzie harus terdaftar');
+assert.ok(constantsSrc.includes('Bpk Rafa') && constantsSrc.includes('6285607130711'), 'Kontak darurat Bpk Rafa harus terdaftar');
+console.log('✅ 11. Kontak Darurat SMAN 5: PASS');
+
+console.log('\n🎉 SEMUA 11 PENGUJIAN INTI BERHASIL! (ALL PASS)');

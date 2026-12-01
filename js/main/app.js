@@ -52,6 +52,7 @@ const App = {
             }
             await ApiService.syncAll();
             await RidesModule.syncActiveNebeng();
+            await NotificationsModule.sync();
             console.log("📊 Data berhasil disinkronkan dari database.");
         }
 
@@ -90,6 +91,7 @@ const App = {
             if (ApiService.isOnline && this.currentUser && !document.hidden) {
                 await ApiService.syncAll();
                 await RidesModule.syncActiveNebeng();
+                await NotificationsModule.sync();
                 this.renderFriendsList();
             }
         }, 8000);
@@ -212,7 +214,12 @@ const App = {
             if (e.key === 'Escape') {
                 this.closeDevAddUserModal();
                 this.closeSOSModal();
+                NotificationsModule.togglePanel(false);
             }
+        });
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('notifWrapper');
+            if (wrap && !wrap.contains(e.target)) NotificationsModule.togglePanel(false);
         });
     },
 

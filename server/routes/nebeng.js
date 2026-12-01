@@ -34,6 +34,7 @@ async function ensureNebengTableExists() {
             CREATE INDEX IF NOT EXISTS idx_nebeng_peminta_wa ON nebeng (peminta_wa);
             CREATE INDEX IF NOT EXISTS idx_nebeng_pemberi_wa ON nebeng (pemberi_wa);
             CREATE INDEX IF NOT EXISTS idx_nebeng_status ON nebeng (status);
+            ALTER TABLE nebeng ADD COLUMN IF NOT EXISTS nearby_ping_at TIMESTAMPTZ;
             ALTER TABLE nebeng ENABLE ROW LEVEL SECURITY;
         `);
         nebengTableChecked = true;
@@ -124,6 +125,69 @@ router.get('/active', async (req, res) => {
     } catch (err) {
         console.error('GET /api/nebeng/active error:', err.message);
         res.status(500).json({ success: false, message: 'Gagal mengecek nebeng aktif: ' + err.message });
+    }
+});
+
+// 2b. GET /api/nebeng/notifications — Riwayat ajakan nebeng terbaru untuk notifikasi
+router.get('/notifications', async (req, res) => {
+    await ensureNebengTableExists();
+    const wa = WhatsappTemplates.formatWaNumber(req.query.wa || '');
+    const nama = (req.query.nama || '').trim();
+
+    if (!wa && !nama) {
+        return res.status(400).json({ success: false, message: 'Parameter wa atau nama diperlukan.' });
+    }
+
+    try {
+        let sql = `
+            SELECT id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status, nearby_ping_at, created_at, updated_at
+            FROM nebeng
+            WHERE 1=1
+        `;
+        const params = [];
+        if (wa && nama) {
+            sql += ` AND (peminta_wa = ? OR pemberi_wa = ? OR peminta_nama ILIKE ? OR pemberi_nama ILIKE ?)`;
+            params.push(wa, wa, nama, nama);
+        } else if (wa) {
+            sql += ` AND (peminta_wa = ? OR pemberi_wa = ?)`;
+            params.push(wa, wa);
+        } else {
+            sql += ` AND (peminta_nama ILIKE ? OR pemberi_nama ILIKE ?)`;
+            params.push(nama, nama);
+        }
+        sql += ` ORDER BY updated_at DESC, id DESC LIMIT 15`;
+
+        const [rows] = await pool.query(sql, params);
+        res.json({ success: true, data: rows || [] });
+    } catch (err) {
+        console.error('GET /api/nebeng/notifications error:', err.message);
+        res.status(500).json({ success: false, message: 'Gagal memuat notifikasi nebeng.' });
+    }
+});
+
+// 2c. POST /api/nebeng/:id/nearby — Teman pemberi mengabari sudah di dekat titik jemput
+router.post('/:id/nearby', async (req, res) => {
+    await ensureNebengTableExists();
+    const id = parseInt(req.params.id, 10);
+    if (!id) {
+        return res.status(400).json({ success: false, message: 'ID nebeng tidak valid.' });
+    }
+
+    try {
+        const sql = `
+            UPDATE nebeng
+            SET nearby_ping_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND status = 'approved'
+            RETURNING id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status, nearby_ping_at, updated_at
+        `;
+        const [rows] = await pool.query(sql, [id]);
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Nebeng aktif tidak ditemukan.' });
+        }
+        res.json({ success: true, message: 'Notifikasi sudah dekat dikirim.', data: rows[0] });
+    } catch (err) {
+        console.error('POST /api/nebeng/:id/nearby error:', err.message);
+        res.status(500).json({ success: false, message: 'Gagal mengirim notifikasi dekat.' });
     }
 });
 

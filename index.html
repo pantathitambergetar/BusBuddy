@@ -202,6 +202,24 @@
         </div>
 
         <div class="navbar-right">
+            <div class="notif-wrapper" id="notifWrapper">
+                <button type="button" id="notifBtn" class="notif-btn" onclick="NotificationsModule.togglePanel()" title="Notifikasi Nebeng" aria-label="Notifikasi Nebeng" aria-expanded="false" aria-controls="notifPanel">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                </button>
+                <div class="notif-panel" id="notifPanel" role="region" aria-label="Daftar Notifikasi">
+                    <div class="notif-panel-header">
+                        <span>Notifikasi Nebeng</span>
+                        <button type="button" class="notif-mark-read" onclick="NotificationsModule.markAllRead()">Tandai dibaca</button>
+                    </div>
+                    <div class="notif-list" id="notifList">
+                        <div class="notif-empty">Belum ada notifikasi ajakan nebeng.</div>
+                    </div>
+                </div>
+            </div>
+
             <div class="role-badge" id="userRoleBadge" title="Profil Akun Anda">
                 <span class="dot"></span>
                 <span>Memuat akun...</span>
@@ -448,6 +466,7 @@
     <script src="js/admin/admin.js"></script>
     <script src="js/dashboard/dashboard.js"></script>
     <script src="js/emergency/sos.js"></script>
+    <script src="js/notifications/notifications.js"></script>
     <script src="js/main/app.js?v=2.2"></script>
 
 </body>

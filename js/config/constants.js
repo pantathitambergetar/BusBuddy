@@ -59,9 +59,20 @@ const TRANSPORTASI_UMUM = [
 ];
 
 // 4. Kontak Darurat Resmi SMAN 5 Surabaya & Pemkot
-// CATATAN: Isi kontak ini dikelola langsung oleh pihak sekolah.
-// Data diisi oleh admin/developer melalui database, bukan hardcode di sini.
-const KONTAK_DARURAT = [];
+const KONTAK_DARURAT = [
+    {
+        jabatan: "Kontak Darurat SMAN 5",
+        nama: "Bpk Kenzie",
+        telepon: "+62 81230277853",
+        noWa: "6281230277853"
+    },
+    {
+        jabatan: "Kontak Darurat SMAN 5",
+        nama: "Bpk Rafa",
+        telepon: "+62 85607130711",
+        noWa: "6285607130711"
+    }
+];
 
 if (typeof window !== 'undefined') {
     window.SEKOLAH_DATA = SEKOLAH_DATA;

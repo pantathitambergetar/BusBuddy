@@ -56,9 +56,13 @@ const RidesModule = {
                     <a href="/nebeng/${this.activeNebeng.id}" class="btn btn-primary" style="display:block; text-align:center; padding:7px; font-size:11px; text-decoration:none;">👉 Buka Halaman Persetujuan</a>
                 </div>`;
             } else if (st === 'approved') {
+                const nearbyBtn = !isPeminta
+                    ? `<button onclick="RidesModule.notifyNearby(${this.activeNebeng.id})" class="btn btn-primary" style="width:100%; margin-bottom:6px; padding:7px; font-weight:700;">📍 Kabari: Sudah di Dekatmu</button>`
+                    : '';
                 nebengHtml = `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#15803d;">🚗 Nebeng Sedang Berjalan</b>
                     <p style="color:#166534; font-size:11px; margin:4px 0 8px 0;">${isPeminta ? `Kamu dapat tebengan dari <b>${targetNama}</b>! Berangkat jam ${this.activeNebeng.jam_berangkat}` : `Memberi tebengan ke <b>${targetNama}</b> (Jam ${this.activeNebeng.jam_berangkat})`}</p>
+                    ${nearbyBtn}
                     <button onclick="App.finishNebeng(${this.activeNebeng.id})" class="btn" style="background:#f59e0b; color:white; border:none; width:100%; padding:8px; font-weight:700; border-radius:6px; cursor:pointer;">🏁 Akhiri Nebeng / Sudah Sampai</button>
                 </div>`;
             } else if (st === 'rejected') {
@@ -230,7 +234,16 @@ const RidesModule = {
         </div>`;
     },
 
-    // 5. Akhiri Nebeng (Ubah status ke finished & siapkan pesan selesai WhatsApp)
+    // 5. Kabari Teman Sudah Dekat & Akhiri Nebeng
+    async notifyNearby(nebengId) {
+        const res = await ApiService.sendNearbyPing(nebengId);
+        if (res && res.success) {
+            App.showToast("📍 Kabar 'Sudah di dekatmu' terkirim ke teman!");
+        } else {
+            App.showToast("⚠️ Gagal mengirim kabar dekat.");
+        }
+    },
+
     async finishNebeng(nebengId) {
         if (!this.activeNebeng) return;
         const targetWa = (App.currentUser && App.currentUser.nama === this.activeNebeng.peminta_nama)
