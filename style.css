@@ -331,6 +331,12 @@ body {
     line-height: 1.3;
 }
 
+.notif-item-body {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
 .notif-item-title {
     font-size: 12px;
     font-weight: 700;
@@ -1562,6 +1568,19 @@ body {
         top: 60px;
         left: 12px;
         right: 12px;
+    }
+
+    .notif-panel {
+        position: fixed;
+        top: 62px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 70dvh;
+    }
+
+    .notif-list {
+        max-height: calc(70dvh - 44px);
     }
 
     .toast {
