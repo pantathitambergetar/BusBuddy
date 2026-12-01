@@ -159,11 +159,11 @@ const NotificationsModule = {
     },
 
     togglePanel(forceState) {
-        const panel = document.getElementById('notifPanel');
+        const overlay = document.getElementById('notifOverlay');
         const btn = document.getElementById('notifBtn');
-        if (!panel || !btn) return;
+        if (!overlay || !btn) return;
         this.isOpen = typeof forceState === 'boolean' ? forceState : !this.isOpen;
-        panel.classList.toggle('open', this.isOpen);
+        overlay.classList.toggle('open', this.isOpen);
         btn.setAttribute('aria-expanded', String(this.isOpen));
         if (this.isOpen) this.render();
     },

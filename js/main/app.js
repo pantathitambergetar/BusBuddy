@@ -217,10 +217,6 @@ const App = {
                 NotificationsModule.togglePanel(false);
             }
         });
-        document.addEventListener('click', (e) => {
-            const wrap = document.getElementById('notifWrapper');
-            if (wrap && !wrap.contains(e.target)) NotificationsModule.togglePanel(false);
-        });
     },
 
     onUserLocationFound(lat, lng) {

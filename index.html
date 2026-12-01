@@ -202,23 +202,12 @@
         </div>
 
         <div class="navbar-right">
-            <div class="notif-wrapper" id="notifWrapper">
-                <button type="button" id="notifBtn" class="notif-btn" onclick="NotificationsModule.togglePanel()" title="Notifikasi Nebeng" aria-label="Notifikasi Nebeng" aria-expanded="false" aria-controls="notifPanel">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                    </svg>
-                    <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
-                </button>
-                <div class="notif-panel" id="notifPanel" role="region" aria-label="Daftar Notifikasi">
-                    <div class="notif-panel-header">
-                        <span>Notifikasi Nebeng</span>
-                        <button type="button" class="notif-mark-read" onclick="NotificationsModule.markAllRead()">Tandai dibaca</button>
-                    </div>
-                    <div class="notif-list" id="notifList">
-                        <div class="notif-empty">Belum ada notifikasi ajakan nebeng.</div>
-                    </div>
-                </div>
-            </div>
+            <button type="button" id="notifBtn" class="notif-btn" onclick="NotificationsModule.togglePanel()" title="Notifikasi Nebeng" aria-label="Notifikasi Nebeng" aria-expanded="false" aria-controls="notifPanel">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+            </button>
 
             <div class="role-badge" id="userRoleBadge" title="Profil Akun Anda">
                 <span class="dot"></span>
@@ -444,6 +433,22 @@
                 <button class="btn btn-secondary btn-block" onclick="App.closeSOSModal()" style="margin-top:12px;">
                     Tutup
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY PANEL NOTIFIKASI (DI ATAS HEADER & MENUTUP LAYAR DI BALIKNYA) -->
+    <div class="notif-overlay" id="notifOverlay" onclick="if (event.target === this) NotificationsModule.togglePanel(false)">
+        <div class="notif-panel" id="notifPanel" role="dialog" aria-modal="true" aria-label="Daftar Notifikasi">
+            <div class="notif-panel-header">
+                <span>Notifikasi Nebeng</span>
+                <div class="notif-header-actions">
+                    <button type="button" class="notif-mark-read" onclick="NotificationsModule.markAllRead()">Tandai dibaca</button>
+                    <button type="button" class="notif-close-btn" onclick="NotificationsModule.togglePanel(false)" aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            </div>
+            <div class="notif-list" id="notifList">
+                <div class="notif-empty">Belum ada notifikasi ajakan nebeng.</div>
             </div>
         </div>
     </div>
