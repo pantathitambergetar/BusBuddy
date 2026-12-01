@@ -148,6 +148,9 @@ app.get('/assets/busbuddy-logo.png', (req, res) => {
 app.get('/assets/busbuddy-text.png', (req, res) => {
     res.sendFile(path.join(rootDir, 'assets', 'busbuddy-text.png'));
 });
+app.get('/assets/sman5-text.png', (req, res) => {
+    res.sendFile(path.join(rootDir, 'assets', 'sman5-text.png'));
+});
 app.use('/assets', express.static(path.join(rootDir, 'assets')));
 app.use('/js', express.static(path.join(rootDir, 'js')));
 app.use('/lib', express.static(path.join(rootDir, 'lib')));

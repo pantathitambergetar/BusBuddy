@@ -176,6 +176,17 @@ body {
     height: 18px;
 }
 
+.brand-sman5-img {
+    height: 17px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.brand-sman5-img-sm {
+    height: 14px;
+}
+
 .btn-text-img {
     height: 16px;
     width: auto;
