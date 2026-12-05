@@ -13,7 +13,9 @@ const router = express.Router();
 const { pool } = require('../db');
 
 // Helper: konversi row MySQL/PostgreSQL → objek siswa format frontend
+// Privasi: jika user offline, koordinat dikembalikan ke SMAN 5 Surabaya (-7.25747, 112.75023)
 function rowToStudent(row) {
+    const isOnline = (row.status || '').toLowerCase() === 'online';
     return {
         id:             row.id,
         nisn:           row.nisn,
@@ -21,8 +23,8 @@ function rowToStudent(row) {
         kelas:          row.kelas,
         absen:          row.absen,
         jenisKelamin:   row.jenis_kelamin,
-        lat:            parseFloat(row.lat),
-        lng:            parseFloat(row.lng),
+        lat:            isOnline ? parseFloat(row.lat) : -7.25747,
+        lng:            isOnline ? parseFloat(row.lng) : 112.75023,
         area:           row.area,
         rutePerjalanan: row.rute_perjalanan,
         noWa:           row.no_wa || '',

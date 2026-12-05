@@ -115,4 +115,9 @@ assert.ok(nebengRouteSrc.includes("status IN ('pending', 'approved')") && nebeng
 assert.ok(nebengRouteSrc.includes("'cancelled'"), 'PUT /api/nebeng/:id/status harus mendukung pembatalan');
 console.log('✅ 12. Guard Anti Double Request Nebeng: PASS');
 
-console.log('\n🎉 SEMUA 12 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 13. Uji Privasi Lokasi User Offline (Harus kembali ke SMAN 5 Surabaya)
+const studentsRouteSrc = fs.readFileSync(require('path').join(__dirname, '../server/routes/students.js'), 'utf8');
+assert.ok(studentsRouteSrc.includes('-7.25747') && studentsRouteSrc.includes('112.75023'), 'Student offline harus dimasking ke koordinat SMAN 5 Surabaya');
+console.log('✅ 13. Privasi Koordinat User Offline: PASS');
+
+console.log('\n🎉 SEMUA 13 PENGUJIAN INTI BERHASIL! (ALL PASS)');

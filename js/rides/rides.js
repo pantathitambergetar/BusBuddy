@@ -104,17 +104,20 @@ const RidesModule = {
             if (recBox) recBox.style.display = 'none';
             const targetNama = this.activeNebeng.pemberi_nama;
             const target = App.studentsData.find(s => s.nama === targetNama || (this.activeNebeng.pemberi_wa && s.noWa === this.activeNebeng.pemberi_wa));
-            MapManager.renderFriends(target ? [target] : []);
-            if (target && MapView.map) {
-                if (NavigationModule.userCoords) MapView.map.fitBounds([NavigationModule.userCoords, [target.lat, target.lng]], { padding: [50, 50], maxZoom: 16 });
-                else MapView.map.setView([target.lat, target.lng], 15);
+            const targetOnline = target && (target.status || '').toLowerCase() === 'online';
+            const tLat = targetOnline ? target.lat : SEKOLAH_DATA.lat;
+            const tLng = targetOnline ? target.lng : SEKOLAH_DATA.lng;
+            MapManager.renderFriends(targetOnline ? [target] : []);
+            if (MapView.map) {
+                if (targetOnline && NavigationModule.userCoords) MapView.map.fitBounds([NavigationModule.userCoords, [tLat, tLng]], { padding: [50, 50], maxZoom: 16 });
+                else MapView.map.setView([tLat, tLng], 15);
             }
             if (document.querySelector('.main-wrapper.view-list-only') && App.setMobileView) App.setMobileView('split');
             container.innerHTML = `<div style="background:var(--cream-light); border:1px solid var(--cream-border); border-radius:12px; padding:16px; text-align:center; font-size:12px;">
                 <div style="font-size:26px; margin-bottom:6px;">🔒</div>
                 <b style="color:var(--navy); font-size:13px;">Menunggu Konfirmasi ${targetNama}</b>
-                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. Lihat pin lokasi <b>${targetNama}</b> di peta.</p>
-                ${target ? `<button onclick="MapView.map && MapView.map.setView([${target.lat}, ${target.lng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetNama}</button>` : ''}
+                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. ${targetOnline ? `Lihat pin lokasi <b>${targetNama}</b> di peta.` : `<b>${targetNama}</b> sedang offline (peta diarahkan ke SMAN 5 Surabaya).`}</p>
+                <button onclick="MapView.map && MapView.map.setView([${tLat}, ${tLng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetOnline ? targetNama : 'SMAN 5'}</button>
             </div>`;
             return;
         }
@@ -126,6 +129,7 @@ const RidesModule = {
             if (currentId && s.id === currentId) return false;
             if (currentNisn && s.nisn === currentNisn) return false;
             if (App.filterJarakKm !== null && NavigationModule.userCoords) {
+                if ((s.status || '').toLowerCase() !== 'online') return false;
                 const dist = NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], s.lat, s.lng);
                 if (dist > App.filterJarakKm) return false;
             }
@@ -153,19 +157,22 @@ const RidesModule = {
     },
 
     buildCard(student) {
+        const isOnline = (student.status || '').toLowerCase() === 'online';
         let jarakBadge = '';
-        if (NavigationModule.userCoords) {
+        if (isOnline && NavigationModule.userCoords) {
             const km = NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], student.lat, student.lng);
             jarakBadge = `<span style="background:#eff6ff; border:1px solid #bfdbfe; padding:2px 8px; border-radius:99px; font-weight:600; font-size:11px; color:#1d4ed8;">📍 ${km.toFixed(1)} km</span>`;
         }
 
-        const isOnline = (student.status || '').toLowerCase() === 'online';
         const stBadge = isOnline 
             ? '<span style="background:#dcfce7; color:#15803d; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px;">🟢 Online</span>'
             : '<span style="background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px;">⚪ Offline</span>';
 
+        const focusLat = isOnline ? student.lat : SEKOLAH_DATA.lat;
+        const focusLng = isOnline ? student.lng : SEKOLAH_DATA.lng;
+
         return `
-            <div class="student-card" onclick="MapView.map && MapView.map.setView([${student.lat}, ${student.lng}], 16)">
+            <div class="student-card" onclick="MapView.map && MapView.map.setView([${focusLat}, ${focusLng}], 16)">
                 <div class="student-header">
                     <div class="student-name">${student.nama}</div>
                     <div class="student-meta-row">
@@ -307,10 +314,13 @@ const RidesModule = {
         }
         const currentId = App.currentUser ? App.currentUser.id : null;
         const candidates = App.studentsData
-            .filter(s => currentId ? s.id !== currentId : true)
+            .filter(s => (s.status || '').toLowerCase() === 'online' && (currentId ? s.id !== currentId : true))
             .map(s => ({ ...s, _dist: NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], s.lat, s.lng) }))
             .sort((a, b) => a._dist - b._dist).slice(0, 3);
-        if (candidates.length === 0) return;
+        if (candidates.length === 0) {
+            App.showToast("Belum ada teman online di sekitar.");
+            return;
+        }
 
         let html = `<div style="font-size:11px; font-weight:700; color:#92400e; background:#fef3c7; padding:4px 8px; border-radius:6px; margin-bottom:6px;">🎯 Rekomendasi Terdekat</div>`;
         candidates.forEach((s, i) => {
