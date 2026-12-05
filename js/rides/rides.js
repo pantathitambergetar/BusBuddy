@@ -51,11 +51,15 @@ const RidesModule = {
                     WhatsappTemplates.templateMintaNebeng({ namaB: this.activeNebeng.pemberi_nama, namaA: this.activeNebeng.peminta_nama, jam: this.activeNebeng.jam_berangkat, titikJemput: this.activeNebeng.titik_jemput, id: this.activeNebeng.id })
                 ) : '#');
 
+                const canCancel = (this.activeNebeng.jenis || 'minta') !== 'ajak';
+                const cancelBtn = canCancel
+                    ? `<button onclick="RidesModule.cancelNebeng(${this.activeNebeng.id})" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:11px; padding:6px;">Batalkan Permintaan</button>`
+                    : '';
                 nebengHtml = isPeminta ? `<div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#92400e;">⏳ Menunggu Konfirmasi</b>
                     <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu konfirmasi dari <b>${targetNama}</b> (${this.activeNebeng.titik_jemput} • ${this.activeNebeng.jam_berangkat}).</p>
                     <a href="${linkWa}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim / Buka WhatsApp</a>
-                    <button onclick="RidesModule.cancelNebeng(${this.activeNebeng.id})" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:11px; padding:6px;">Batalkan Permintaan</button>
+                    ${cancelBtn}
                 </div>` : `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#1e3a8a;">📩 Permintaan Nebeng Masuk!</b>
                     <p style="color:#475569; font-size:11px; margin:4px 0 8px 0;"><b>${targetNama}</b> ingin nebeng jam ${this.activeNebeng.jam_berangkat}.</p>
@@ -213,12 +217,13 @@ const RidesModule = {
         const titikJemput = (App.currentUser && App.currentUser.area) ? App.currentUser.area : (student.area || 'Kawasan SMAN 5');
         const jam = '06:30 WIB';
 
+        const jenis = isAjak ? 'ajak' : 'minta';
         let nebengRecord = null;
         try {
             const res = await ApiService.createNebeng({
                 peminta_nama: pemintaNama, peminta_wa: pemintaWa,
                 pemberi_nama: student.nama, pemberi_wa: student.noWa,
-                titik_jemput: titikJemput, jam_berangkat: jam
+                titik_jemput: titikJemput, jam_berangkat: jam, jenis: jenis
             });
             if (res && res.success && res.data) {
                 nebengRecord = res.data;
@@ -237,7 +242,7 @@ const RidesModule = {
                 id: Date.now().toString().slice(-6),
                 peminta_nama: pemintaNama, peminta_wa: pemintaWa,
                 pemberi_nama: student.nama, pemberi_wa: student.noWa,
-                titik_jemput: titikJemput, jam_berangkat: jam, status: 'pending'
+                titik_jemput: titikJemput, jam_berangkat: jam, jenis: jenis, status: 'pending'
             };
         }
 

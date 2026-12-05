@@ -35,6 +35,7 @@ async function ensureNebengTableExists() {
             CREATE INDEX IF NOT EXISTS idx_nebeng_pemberi_wa ON nebeng (pemberi_wa);
             CREATE INDEX IF NOT EXISTS idx_nebeng_status ON nebeng (status);
             ALTER TABLE nebeng ADD COLUMN IF NOT EXISTS nearby_ping_at TIMESTAMPTZ;
+            ALTER TABLE nebeng ADD COLUMN IF NOT EXISTS jenis VARCHAR(10) DEFAULT 'minta';
             ALTER TABLE nebeng ENABLE ROW LEVEL SECURITY;
         `);
         nebengTableChecked = true;
@@ -46,7 +47,7 @@ async function ensureNebengTableExists() {
 // 1. POST /api/nebeng — Buat permintaan nebeng baru (status: pending)
 router.post('/', async (req, res) => {
     await ensureNebengTableExists();
-    const { peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat } = req.body || {};
+    const { peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, jenis } = req.body || {};
 
     if (!peminta_nama || !peminta_wa || !pemberi_nama || !pemberi_wa) {
         return res.status(400).json({
@@ -59,6 +60,7 @@ router.post('/', async (req, res) => {
     const cleanPemberiWa = WhatsappTemplates.formatWaNumber(pemberi_wa);
     const safeTitik = (titik_jemput || 'Kawasan SMAN 5 Surabaya').trim();
     const safeJam = (jam_berangkat || '06:30 WIB').trim();
+    const safeJenis = jenis === 'ajak' ? 'ajak' : 'minta';
 
     try {
         // Cegah double minta nebeng jika peminta masih punya nebeng pending/approved
@@ -76,9 +78,9 @@ router.post('/', async (req, res) => {
 
         const sql = `
             INSERT INTO nebeng 
-            (peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status)
-            VALUES (?, ?, ?, ?, ?, ?, 'pending')
-            RETURNING id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status, created_at
+            (peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, jenis, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
+            RETURNING id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, jenis, status, created_at
         `;
         const [rows] = await pool.query(sql, [
             peminta_nama.trim(),
@@ -86,7 +88,8 @@ router.post('/', async (req, res) => {
             pemberi_nama.trim(),
             cleanPemberiWa,
             safeTitik,
-            safeJam
+            safeJam,
+            safeJenis
         ]);
 
         const created = (rows && rows.length > 0) ? rows[0] : null;
@@ -113,7 +116,7 @@ router.get('/active', async (req, res) => {
 
     try {
         let sql = `
-            SELECT id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status, created_at, updated_at
+            SELECT id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, jenis, status, created_at, updated_at
             FROM nebeng
             WHERE status IN ('pending', 'approved')
         `;
@@ -246,9 +249,12 @@ router.put('/:id/status', async (req, res) => {
 
     try {
         // Verifikasi caller adalah pihak yang terlibat
-        const [existing] = await pool.query('SELECT peminta_wa, pemberi_wa FROM nebeng WHERE id = ?', [id]);
+        const [existing] = await pool.query('SELECT peminta_wa, pemberi_wa, jenis FROM nebeng WHERE id = ?', [id]);
         if (!existing || existing.length === 0) {
             return res.status(404).json({ success: false, message: 'Data nebeng tidak ditemukan.' });
+        }
+        if (status === 'cancelled' && existing[0].jenis === 'ajak') {
+            return res.status(400).json({ success: false, message: 'Ajakan berangkat tidak dapat dibatalkan dengan tombol ini.' });
         }
         if (caller_wa) {
             const cleanCaller = WhatsappTemplates.formatWaNumber(caller_wa);
