@@ -120,8 +120,9 @@ const studentsRouteSrc = fs.readFileSync(require('path').join(__dirname, '../ser
 assert.ok(studentsRouteSrc.includes('-7.25747') && studentsRouteSrc.includes('112.75023'), 'Student offline harus dimasking ke koordinat SMAN 5 Surabaya');
 console.log('✅ 13. Privasi Koordinat User Offline: PASS');
 
-// 14. Uji Tombol Cancel Hanya untuk Minta Nebeng (bukan Ajak)
-assert.ok(nebengRouteSrc.includes("existing[0].jenis === 'ajak'"), 'Cancel hanya diizinkan untuk permintaan minta nebeng');
-console.log('✅ 14. Aturan Cancel Khusus Minta Nebeng: PASS');
+// 14. Uji Tombol Cancel untuk Minta Nebeng & Ajak Berangkat
+const ridesSrc = fs.readFileSync(require('path').join(__dirname, '../js/rides/rides.js'), 'utf8');
+assert.ok(ridesSrc.includes('cancelNebeng') && ridesSrc.includes('Batalkan Ajakan'), 'Cancel harus tersedia untuk minta maupun ajak berangkat');
+console.log('✅ 14. Tombol Cancel Minta & Ajak Berangkat: PASS');
 
 console.log('\n🎉 SEMUA 14 PENGUJIAN INTI BERHASIL! (ALL PASS)');

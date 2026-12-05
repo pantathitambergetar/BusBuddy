@@ -249,12 +249,9 @@ router.put('/:id/status', async (req, res) => {
 
     try {
         // Verifikasi caller adalah pihak yang terlibat
-        const [existing] = await pool.query('SELECT peminta_wa, pemberi_wa, jenis FROM nebeng WHERE id = ?', [id]);
+        const [existing] = await pool.query('SELECT peminta_wa, pemberi_wa FROM nebeng WHERE id = ?', [id]);
         if (!existing || existing.length === 0) {
             return res.status(404).json({ success: false, message: 'Data nebeng tidak ditemukan.' });
-        }
-        if (status === 'cancelled' && existing[0].jenis === 'ajak') {
-            return res.status(400).json({ success: false, message: 'Ajakan berangkat tidak dapat dibatalkan dengan tombol ini.' });
         }
         if (caller_wa) {
             const cleanCaller = WhatsappTemplates.formatWaNumber(caller_wa);
