@@ -109,4 +109,10 @@ assert.ok(constantsSrc.includes('Bpk Kenzie') && constantsSrc.includes('62812302
 assert.ok(constantsSrc.includes('Bpk Rafa') && constantsSrc.includes('6285607130711'), 'Kontak darurat Bpk Rafa harus terdaftar');
 console.log('✅ 11. Kontak Darurat SMAN 5: PASS');
 
-console.log('\n🎉 SEMUA 11 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 12. Uji Guard Anti Double Request Nebeng
+const nebengRouteSrc = fs.readFileSync(require('path').join(__dirname, '../server/routes/nebeng.js'), 'utf8');
+assert.ok(nebengRouteSrc.includes("status IN ('pending', 'approved')") && nebengRouteSrc.includes('res.status(409)'), 'POST /api/nebeng harus menolak double request aktif dengan 409');
+assert.ok(nebengRouteSrc.includes("'cancelled'"), 'PUT /api/nebeng/:id/status harus mendukung pembatalan');
+console.log('✅ 12. Guard Anti Double Request Nebeng: PASS');
+
+console.log('\n🎉 SEMUA 12 PENGUJIAN INTI BERHASIL! (ALL PASS)');

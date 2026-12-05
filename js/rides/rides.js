@@ -4,10 +4,15 @@
 const RidesModule = {
     activeNebeng: null, pendingWaLink: null, finishedWaLink: null,
 
+    _isWaitingLocked() {
+        const st = (this.activeNebeng && this.activeNebeng.status || '').toLowerCase();
+        return !!(this.activeNebeng && (st === 'pending' || st === 'approved') && App.currentUser && App.currentUser.nama === this.activeNebeng.peminta_nama);
+    },
+
     async syncActiveNebeng() {
         if (!App.currentUser || !ApiService.isOnline) return;
         const res = await ApiService.getActiveNebeng(App.currentUser.noWa || '', App.currentUser.nama || '');
-        if (res && res.success) { this.activeNebeng = res.data || null; this.renderUserRideStatus(); }
+        if (res && res.success) { this.activeNebeng = res.data || null; this.renderFriendsList(); }
     },
 
     clearActiveNebeng() {
@@ -47,9 +52,10 @@ const RidesModule = {
                 ) : '#');
 
                 nebengHtml = isPeminta ? `<div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
-                    <b style="color:#92400e;">⏳ Menunggu Persetujuan</b>
-                    <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu persetujuan dari <b>${targetNama}</b>... Link WhatsApp sudah dibuat, pastikan kamu sudah pencet Send.</p>
-                    <a href="${linkWa}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim Permintaan via WhatsApp</a>
+                    <b style="color:#92400e;">⏳ Menunggu Konfirmasi</b>
+                    <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu konfirmasi dari <b>${targetNama}</b> (${this.activeNebeng.titik_jemput} • ${this.activeNebeng.jam_berangkat}).</p>
+                    <a href="${linkWa}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim / Buka WhatsApp</a>
+                    <button onclick="RidesModule.cancelNebeng(${this.activeNebeng.id})" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:11px; padding:6px;">Batalkan Permintaan</button>
                 </div>` : `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#1e3a8a;">📩 Permintaan Nebeng Masuk!</b>
                     <p style="color:#475569; font-size:11px; margin:4px 0 8px 0;"><b>${targetNama}</b> ingin nebeng jam ${this.activeNebeng.jam_berangkat}.</p>
@@ -82,7 +88,7 @@ const RidesModule = {
         </div>`;
     },
 
-    // 2. Render Daftar Teman Sekitar
+    // 2. Render Daftar Teman Sekitar (atau Halaman Menunggu Konfirmasi jika sedang ada ajakan aktif)
     renderFriendsList() {
         const container = document.getElementById('cardsContainer');
         if (!container) return;
@@ -90,6 +96,31 @@ const RidesModule = {
 
         const currentId = App.currentUser ? App.currentUser.id : null;
         const currentNisn = App.currentUser ? App.currentUser.nisn : null;
+        const filterBox = document.querySelector('#tabTeman .filter-box');
+        const recBox = document.getElementById('smartRecommendationContainer');
+
+        if (this._isWaitingLocked()) {
+            if (filterBox) filterBox.style.display = 'none';
+            if (recBox) recBox.style.display = 'none';
+            const targetNama = this.activeNebeng.pemberi_nama;
+            const target = App.studentsData.find(s => s.nama === targetNama || (this.activeNebeng.pemberi_wa && s.noWa === this.activeNebeng.pemberi_wa));
+            MapManager.renderFriends(target ? [target] : []);
+            if (target && MapView.map) {
+                if (NavigationModule.userCoords) MapView.map.fitBounds([NavigationModule.userCoords, [target.lat, target.lng]], { padding: [50, 50], maxZoom: 16 });
+                else MapView.map.setView([target.lat, target.lng], 15);
+            }
+            if (document.querySelector('.main-wrapper.view-list-only') && App.setMobileView) App.setMobileView('split');
+            container.innerHTML = `<div style="background:var(--cream-light); border:1px solid var(--cream-border); border-radius:12px; padding:16px; text-align:center; font-size:12px;">
+                <div style="font-size:26px; margin-bottom:6px;">🔒</div>
+                <b style="color:var(--navy); font-size:13px;">Menunggu Konfirmasi ${targetNama}</b>
+                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. Lihat pin lokasi <b>${targetNama}</b> di peta.</p>
+                ${target ? `<button onclick="MapView.map && MapView.map.setView([${target.lat}, ${target.lng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetNama}</button>` : ''}
+            </div>`;
+            return;
+        }
+
+        if (filterBox) filterBox.style.display = '';
+        if (recBox) recBox.style.display = '';
 
         const allOthers = App.studentsData.filter(s => {
             if (currentId && s.id === currentId) return false;
@@ -152,6 +183,11 @@ const RidesModule = {
 
     // 3. Minta Nebeng / Ajak Berangkat (Simpan di Database status=pending & siapkan link WhatsApp)
     async requestRide(studentId, isAjak = false) {
+        if (this._isWaitingLocked()) {
+            App.showToast(`⏳ Kamu masih menunggu konfirmasi dari ${this.activeNebeng.pemberi_nama}!`);
+            this.renderFriendsList();
+            return;
+        }
         const student = App.studentsData.find(s => s.id === studentId);
         if (!student) return;
 
@@ -179,6 +215,11 @@ const RidesModule = {
             });
             if (res && res.success && res.data) {
                 nebengRecord = res.data;
+            } else if (res && !res.success && res.data) {
+                this.activeNebeng = res.data;
+                App.showToast(`⏳ ${res.message}`);
+                this.renderFriendsList();
+                return;
             }
         } catch (e) {
             console.warn('createNebeng API error:', e);
@@ -204,12 +245,9 @@ const RidesModule = {
             ? WhatsappTemplates.createWaLink(student.noWa, text) 
             : `https://wa.me/${student.noWa}?text=${encodeURIComponent(text)}`;
 
-        const appUrl = (window.WhatsappTemplates ? WhatsappTemplates.getAppUrl() : window.location.origin).replace(/\/+$/, '');
-        this.showWaModal(student.nama, this.pendingWaLink, text, nebengRecord.id, appUrl);
-
         try { window.open(this.pendingWaLink, '_blank'); } catch {}
-        this.renderUserRideStatus();
-        App.showToast(`📱 Link WA dibuat! Menunggu persetujuan dari ${student.nama}...`);
+        this.renderFriendsList();
+        App.showToast(`📱 Menunggu konfirmasi dari ${student.nama}...`);
     },
 
     // 4. Ajak Berangkat (Kirim Link Persetujuan via WhatsApp)
@@ -217,24 +255,18 @@ const RidesModule = {
         return this.requestRide(studentId, true);
     },
 
-    // Modal popup tombol besar WhatsApp
-    showWaModal(namaB, waLink, text, id, appUrl) {
-        let el = document.getElementById('waRideModal');
-        if (!el) { el = document.createElement('div'); el.id = 'waRideModal'; document.body.appendChild(el); }
-        el.innerHTML = `<div style="position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px;">
-            <div style="background:white; border-radius:14px; max-width:420px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.3); overflow:hidden;">
-                <div style="background:linear-gradient(135deg, #15803d, #22c55e); color:white; padding:14px 18px; text-align:center;"><b style="font-size:15px;">📲 Permintaan Tebengan Dibuat!</b></div>
-                <div style="padding:16px;">
-                    <p style="margin:0 0 12px 0; font-size:12px; color:#334155; line-height:1.5;">Menunggu persetujuan dari <b>${namaB}</b>... Link WhatsApp sudah dibuat, pastikan kamu sudah pencet Send.</p>
-                    <a href="${waLink}" target="_blank" onclick="document.getElementById('waRideModal').innerHTML=''" class="btn" style="display:block; background:#22c55e; color:white; padding:12px; border-radius:8px; font-weight:700; text-decoration:none; font-size:14px; text-align:center; box-shadow:0 4px 10px rgba(34,197,94,0.35);">📲 Kirim Permintaan via WhatsApp</a>
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px; margin-top:10px; font-size:11px; color:#64748b; word-break:break-all;">🔗 Link: <a href="${appUrl}/nebeng/${id}" target="_blank" style="color:#2563eb;">${appUrl}/nebeng/${id}</a></div>
-                    <button onclick="document.getElementById('waRideModal').innerHTML=''" style="width:100%; margin-top:10px; padding:6px; background:#f1f5f9; border:none; border-radius:6px; color:#64748b; font-size:11px; cursor:pointer;">Tutup</button>
-                </div>
-            </div>
-        </div>`;
+    // 5. Kabari Teman Sudah Dekat, Batalkan & Akhiri Nebeng
+    async cancelNebeng(nebengId) {
+        const res = await ApiService.updateNebengStatus(nebengId, 'cancelled');
+        if (res && res.success) {
+            this.clearActiveNebeng();
+            this.renderFriendsList();
+            App.showToast("Permintaan nebeng dibatalkan.");
+        } else {
+            App.showToast("⚠️ Gagal membatalkan permintaan.");
+        }
     },
 
-    // 5. Kabari Teman Sudah Dekat & Akhiri Nebeng
     async notifyNearby(nebengId) {
         const res = await ApiService.sendNearbyPing(nebengId);
         if (res && res.success) {
