@@ -89,7 +89,7 @@ const App = {
         // Polling sinkronisasi realtime posisi teman & status setiap 8 detik
         setInterval(async () => {
             if (ApiService.isOnline && this.currentUser && !document.hidden) {
-                await ApiService.syncAll();
+                await ApiService.syncAll(false);
                 await RidesModule.syncActiveNebeng();
                 await NotificationsModule.sync();
                 this.renderFriendsList();
@@ -194,7 +194,7 @@ const App = {
                 const target = document.getElementById(btn.dataset.tab);
                 if (target) target.classList.add('active');
                 if (ApiService.isOnline) {
-                    await ApiService.syncAll();
+                    await ApiService.syncAll(btn.dataset.tab === 'tabGuru' || btn.dataset.tab === 'tabDeveloper');
                 }
                 this.renderAll();
             });

@@ -137,14 +137,13 @@ const ApiService = {
         });
     },
 
-    // 5. Sinkronisasi Data Realtime
-    async syncAll() {
+    // 5. Sinkronisasi Data Realtime (skip teachers saat polling rutin & hapus /requests yang tak terpakai)
+    async syncAll(includeTeachers = true) {
         if (!this.isOnline) await this.checkServer();
         if (!this.isOnline) return;
-        const [students, teachers, requests] = await Promise.all([
+        const [students, teachers] = await Promise.all([
             this.getStudents(),
-            this.getTeachers(),
-            this.getRequests()
+            includeTeachers ? this.getTeachers() : Promise.resolve(null)
         ]);
         if (window.App) {
             if (students !== null) {
@@ -155,12 +154,8 @@ const ApiService = {
                 window.App.teachersData = teachers;
                 StorageManager.saveCollection(StorageManager.KEYS.TEACHERS, teachers);
             }
-            if (requests !== null) {
-                window.App.requestsData = requests;
-                StorageManager.saveCollection(StorageManager.KEYS.REQUESTS, requests);
-            }
         }
-        return { students, teachers, requests };
+        return { students, teachers };
     },
 
     // 6. Fitur Nebeng via WhatsApp
