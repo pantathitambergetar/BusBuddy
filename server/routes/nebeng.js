@@ -61,6 +61,19 @@ router.post('/', async (req, res) => {
     const safeJam = (jam_berangkat || '06:30 WIB').trim();
 
     try {
+        // Cegah double minta nebeng jika peminta masih punya nebeng pending/approved
+        const [activeRows] = await pool.query(
+            `SELECT id, peminta_nama, pemberi_nama, status FROM nebeng WHERE status IN ('pending', 'approved') AND (peminta_wa = ? OR peminta_nama ILIKE ?) LIMIT 1`,
+            [cleanPemintaWa, peminta_nama.trim()]
+        );
+        if (activeRows && activeRows.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: `Kamu masih memiliki permintaan nebeng aktif dengan ${activeRows[0].pemberi_nama}.`,
+                data: activeRows[0]
+            });
+        }
+
         const sql = `
             INSERT INTO nebeng 
             (peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status)
@@ -223,7 +236,7 @@ router.put('/:id/status', async (req, res) => {
     const id = parseInt(req.params.id, 10);
     const { status, caller_wa } = req.body || {};
 
-    const validStatuses = ['pending', 'approved', 'rejected', 'finished'];
+    const validStatuses = ['pending', 'approved', 'rejected', 'finished', 'cancelled'];
     if (!status || !validStatuses.includes(status)) {
         return res.status(400).json({
             success: false,
