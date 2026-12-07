@@ -132,16 +132,11 @@ const App = {
         if (this.currentUser.peran === 'guru') roleLabel = 'Guru SMAN 5';
         else if (this.currentUser.peran === 'developer') roleLabel = 'Developer';
 
-        const isOnline = ApiService.isOnline;
-        const dotBg = isOnline ? '#10b981' : '#94a3b8';
-        const stText = isOnline ? 'Online' : 'Offline';
-        const stBg = isOnline ? '#dcfce7' : '#f1f5f9';
-        const stCol = isOnline ? '#15803d' : '#64748b';
+        const dotBg = ApiService.isOnline ? '#10b981' : '#94a3b8';
 
         badge.innerHTML = `
             <span class="dot" style="background-color:${dotBg}"></span>
             <span class="badge-user-name" title="${this.currentUser.nama}"><b>${this.currentUser.nama}</b></span>
-            <span style="background:${stBg}; color:${stCol}; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">● ${stText}</span>
             <span class="badge-user-role" style="color:#475569; font-size:11px;">(${roleLabel})</span>
         `;
     },
