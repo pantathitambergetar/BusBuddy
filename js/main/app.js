@@ -133,12 +133,8 @@ const App = {
         else if (this.currentUser.peran === 'developer') roleLabel = 'Developer';
 
         const dotBg = ApiService.isOnline ? '#10b981' : '#94a3b8';
-
-        badge.innerHTML = `
-            <span class="dot" style="background-color:${dotBg}"></span>
-            <span class="badge-user-name" title="${this.currentUser.nama}"><b>${this.currentUser.nama}</b></span>
-            <span class="badge-user-role" style="color:#475569; font-size:11px;">(${roleLabel})</span>
-        `;
+        badge.title = `${this.currentUser.nama} (${roleLabel})`;
+        badge.innerHTML = `<span class="dot" style="background-color:${dotBg}"></span>`;
     },
 
     updateRoleVisibility() {
