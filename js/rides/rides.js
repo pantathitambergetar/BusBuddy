@@ -91,6 +91,7 @@ const RidesModule = {
         const recBox = document.getElementById('smartRecommendationContainer');
 
         if (this._isWaitingLocked()) {
+            this._lastCardsHtml = '';
             if (filterBox) filterBox.style.display = 'none';
             if (recBox) recBox.style.display = 'none';
             const targetNama = this.activeNebeng.pemberi_nama;
@@ -135,16 +136,22 @@ const RidesModule = {
         MapManager.renderFriends(forMap);
 
         if (App.studentsData.length === 0 || (App.studentsData.length === 1 && currentId)) {
+            this._lastCardsHtml = '';
             container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-size:12px;"><b>Belum Ada Teman Terdaftar</b></div>`;
             return;
         }
 
         if (allOthers.length === 0) {
+            this._lastCardsHtml = '';
             container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-size:12px;"><b>Tidak ada teman di radius ini</b></div>`;
             return;
         }
 
-        container.innerHTML = allOthers.map(s => this.buildCard(s)).join('');
+        const nextHtml = allOthers.map(s => this.buildCard(s)).join('');
+        if (this._lastCardsHtml !== nextHtml) {
+            this._lastCardsHtml = nextHtml;
+            container.innerHTML = nextHtml;
+        }
     },
 
     buildCard(student) {
@@ -182,6 +189,7 @@ const RidesModule = {
     // 3. Minta Nebeng / Ajak Berangkat (Simpan di Database status=pending & siapkan link WhatsApp)
     async requestRide(studentId, isAjak = false) {
         if (this._isWaitingLocked()) {
+            this._lastCardsHtml = '';
             App.showToast(`⏳ Kamu masih menunggu konfirmasi dari ${this.activeNebeng.pemberi_nama}!`);
             this.renderFriendsList();
             return;
