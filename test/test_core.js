@@ -125,4 +125,11 @@ const ridesSrc = fs.readFileSync(require('path').join(__dirname, '../js/rides/ri
 assert.ok(ridesSrc.includes('cancelNebeng') && ridesSrc.includes('Batalkan Ajakan'), 'Cancel harus tersedia untuk minta maupun ajak berangkat');
 console.log('✅ 14. Tombol Cancel Minta & Ajak Berangkat: PASS');
 
-console.log('\n🎉 SEMUA 14 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 15. Uji Fitur Friends, Banner Tier & Shared Icon
+const friendsRouteSrc = fs.readFileSync(require('path').join(__dirname, '../server/routes/friends.js'), 'utf8');
+const friendsClientSrc = fs.readFileSync(require('path').join(__dirname, '../js/friends/friends.js'), 'utf8');
+assert.ok(friendsRouteSrc.includes("'/request'") && friendsRouteSrc.includes("'/:id/icon'") && friendsRouteSrc.includes("'/bio'"), 'Route friends harus lengkap');
+assert.ok(friendsClientSrc.includes('banner-tier-0') && friendsClientSrc.includes('banner-tier-3'), 'Banner harus punya tier bertingkat berdasarkan poin');
+console.log('✅ 15. Fitur Friends, Banner & Shared Icon: PASS');
+
+console.log('\n🎉 SEMUA 15 PENGUJIAN INTI BERHASIL! (ALL PASS)');

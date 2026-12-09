@@ -1676,3 +1676,232 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ==============================================================================
+   12. BANNER TIER, PROFIL GAME-STYLE & IKON PERTEMANAN
+   ============================================================================== */
+.student-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    margin: -4px -4px 8px -4px;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.student-banner:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.banner-tier-0 {
+    background: linear-gradient(135deg, #182A4A 0%, #2a4678 100%);
+    color: var(--cream);
+    border-bottom: 2px solid rgba(255, 138, 31, 0.55);
+}
+
+.banner-tier-1 {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);
+    color: #ffffff;
+    border-bottom: 2px solid #7dd3fc;
+}
+
+.banner-tier-2 {
+    background: linear-gradient(135deg, #182A4A 0%, #FF8A1F 100%);
+    color: #ffffff;
+    border-bottom: 2px solid #fde68a;
+}
+
+.banner-tier-3 {
+    background: linear-gradient(135deg, #b45309 0%, #FF8A1F 55%, #facc15 100%);
+    color: #182A4A;
+    border-bottom: 2px solid #fef08a;
+}
+
+.banner-profile-hint {
+    opacity: 0.85;
+    font-weight: 600;
+    text-transform: none;
+}
+
+.banner-friend-tag {
+    background: rgba(255, 255, 255, 0.22);
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 10px;
+}
+
+.friend-icon-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tangerine-soft);
+    border: 1px solid rgba(255, 138, 31, 0.45);
+    border-radius: 99px;
+    padding: 0 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.modal-profile {
+    padding: 0;
+    overflow: hidden;
+    max-width: 390px;
+}
+
+.profile-hero {
+    position: relative;
+    padding: 22px 18px 18px;
+    text-align: center;
+}
+
+.profile-close-x {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.profile-avatar {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--navy);
+    font-size: 22px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--tangerine);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-hero-name {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.profile-hero-sub {
+    font-size: 12px;
+    opacity: 0.9;
+    margin-top: 2px;
+}
+
+.profile-stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.profile-stat-chip {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-modal-content {
+    padding: 16px 18px 18px;
+    background: var(--cream-light);
+}
+
+.profile-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.profile-bio-box {
+    background: #ffffff;
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text-main);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    min-height: 44px;
+}
+
+.profile-bio-input {
+    min-height: 72px;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+.profile-status-pill {
+    text-align: center;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.icon-pick-btn {
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--cream-border);
+    background: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.icon-pick-btn:hover {
+    transform: translateY(-1px);
+    background: var(--cream);
+}
+
+.icon-pick-btn.active {
+    background: var(--tangerine-soft);
+    border: 2px solid var(--tangerine);
+}
+
+.notif-friend-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.notif-mini-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    min-height: 28px;
+}

@@ -51,6 +51,7 @@ const App = {
                 });
             }
             await ApiService.syncAll();
+            await FriendsModule.sync();
             await RidesModule.syncActiveNebeng();
             await NotificationsModule.sync();
             console.log("📊 Data berhasil disinkronkan dari database.");
@@ -90,6 +91,7 @@ const App = {
         setInterval(async () => {
             if (ApiService.isOnline && this.currentUser && !document.hidden) {
                 await ApiService.syncAll(false);
+                await FriendsModule.sync();
                 await RidesModule.syncActiveNebeng();
                 await NotificationsModule.sync();
                 this.renderFriendsList();
@@ -205,6 +207,7 @@ const App = {
             if (e.key === 'Escape') {
                 this.closeDevAddUserModal();
                 this.closeSOSModal();
+                FriendsModule.closeProfile();
                 NotificationsModule.togglePanel(false);
             }
         });

@@ -15,7 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
     <!-- Stylesheet Utama BusBuddy -->
-    <link rel="stylesheet" href="style.css?v=2.3" />
+    <link rel="stylesheet" href="style.css?v=2.4" />
 </head>
 <body>
 
@@ -315,12 +315,17 @@
                 <div class="filter-box">
                     <div class="filter-header-row">
                         <div class="filter-title">Radius Jarak</div>
-                        <button onclick="App.searchNearestRide()" class="btn-nearest" title="Cari rekomendasi tebengan terdekat">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
-                            </svg>
-                            <span>Cari Terdekat</span>
-                        </button>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <button onclick="App.currentUser && FriendsModule.openProfile(App.currentUser.id || App.currentUser.nisn)" class="btn-nearest" title="Edit bio &amp; lihat banner profilmu">
+                                <span>👤 Profil Saya</span>
+                            </button>
+                            <button onclick="App.searchNearestRide()" class="btn-nearest" title="Cari rekomendasi tebengan terdekat">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <span>Cari Terdekat</span>
+                            </button>
+                        </div>
                     </div>
                     <div class="filter-chips">
                         <button class="chip active" data-filter-distance="all">Semua</button>
@@ -462,6 +467,11 @@
         </div>
     </div>
 
+    <!-- MODAL PROFIL & PERTEMANAN (ALA GAME ONLINE) -->
+    <div class="modal-overlay" id="friendProfileModal" role="dialog" aria-modal="true" aria-label="Profil Teman" onclick="if (event.target === this) FriendsModule.closeProfile()">
+        <div class="modal-content modal-profile" id="friendProfileBody"></div>
+    </div>
+
     <!-- OVERLAY PANEL NOTIFIKASI (DI ATAS HEADER & MENUTUP LAYAR DI BALIKNYA) -->
     <div class="notif-overlay" id="notifOverlay" onclick="if (event.target === this) NotificationsModule.togglePanel(false)">
         <div class="notif-panel" id="notifPanel" role="dialog" aria-modal="true" aria-label="Daftar Notifikasi">
@@ -492,12 +502,13 @@
     <script src="js/navigation/navigation.js"></script>
     <script src="lib/whatsappTemplates.js?v=2.2"></script>
     <script src="js/auth/auth.js"></script>
-    <script src="js/rides/rides.js?v=2.4"></script>
+    <script src="js/friends/friends.js?v=1.0"></script>
+    <script src="js/rides/rides.js?v=2.5"></script>
     <script src="js/admin/admin.js"></script>
     <script src="js/dashboard/dashboard.js"></script>
     <script src="js/emergency/sos.js"></script>
-    <script src="js/notifications/notifications.js?v=2.3"></script>
-    <script src="js/main/app.js?v=2.5"></script>
+    <script src="js/notifications/notifications.js?v=2.4"></script>
+    <script src="js/main/app.js?v=2.6"></script>
 
 </body>
 </html>

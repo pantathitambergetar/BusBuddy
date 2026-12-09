@@ -168,11 +168,16 @@ const RidesModule = {
 
         const focusLat = isOnline ? student.lat : SEKOLAH_DATA.lat;
         const focusLng = isOnline ? student.lng : SEKOLAH_DATA.lng;
+        const rel = window.FriendsModule ? FriendsModule.getRelation(student.id) : null;
+        const friendIcon = rel && rel.status === 'accepted'
+            ? ` <span class="friend-icon-pill" title="Ikon Pertemanan">${rel.record.custom_icon || '🤝'}</span>` : '';
+        const bannerHtml = window.FriendsModule ? FriendsModule.renderBannerStrip(student) : '';
 
         return `
             <div class="student-card" onclick="MapView.map && MapView.map.setView([${focusLat}, ${focusLng}], 16)">
+                ${bannerHtml}
                 <div class="student-header">
-                    <div class="student-name">${student.nama}</div>
+                    <div class="student-name">${student.nama}${friendIcon}</div>
                     <div class="student-meta-row">
                         ${stBadge}
                         ${jarakBadge}

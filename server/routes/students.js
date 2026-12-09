@@ -29,6 +29,9 @@ function rowToStudent(row) {
         rutePerjalanan: row.rute_perjalanan,
         noWa:           row.no_wa || '',
         status:         row.status,
+        bio:            row.bio || '',
+        poin:           parseInt(row.poin, 10) || 0,
+        streak:         parseInt(row.streak, 10) || 0,
         updatedAt:      row.updated_at
     };
 }
@@ -39,7 +42,7 @@ router.get('/', async (req, res) => {
         // Gunakan interval longgar (5 menit) agar toleran terhadap delay network & cold start Vercel
         const sql = `
             SELECT id, nisn, nama, kelas, absen, jenis_kelamin,
-                   lat, lng, area, rute_perjalanan, no_wa,
+                   lat, lng, area, rute_perjalanan, no_wa, bio, poin, streak,
                    CASE 
                        WHEN status = 'offline' THEN 'offline'
                        WHEN updated_at >= NOW() - INTERVAL '5 minutes' THEN 'online'
@@ -106,7 +109,7 @@ router.get('/:nisn', async (req, res) => {
     try {
         const sql = `
             SELECT id, nisn, nama, kelas, absen, jenis_kelamin,
-                   lat, lng, area, rute_perjalanan, no_wa,
+                   lat, lng, area, rute_perjalanan, no_wa, bio, poin, streak,
                    CASE 
                        WHEN status = 'offline' THEN 'offline'
                        WHEN updated_at >= NOW() - INTERVAL '5 minutes' THEN 'online'

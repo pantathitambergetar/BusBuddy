@@ -177,6 +177,23 @@ const ApiService = {
     },
     async sendNearbyPing(id) {
         return await this._fetch(`/nebeng/${id}/nearby`, { method: 'POST' });
+    },
+
+    // 7. Fitur Pertemanan, Bio & Ikon Custom
+    async getFriends(userId) {
+        return await this._fetch(`/friends?userId=${encodeURIComponent(userId)}`);
+    },
+    async requestFriend(requesterId, targetId) {
+        return await this._fetch('/friends/request', { method: 'POST', body: JSON.stringify({ requester_id: requesterId, target_id: targetId }) });
+    },
+    async respondFriend(friendshipId, userId, status) {
+        return await this._fetch(`/friends/${friendshipId}/respond`, { method: 'PUT', body: JSON.stringify({ user_id: userId, status }) });
+    },
+    async updateFriendIcon(friendshipId, userId, icon) {
+        return await this._fetch(`/friends/${friendshipId}/icon`, { method: 'PUT', body: JSON.stringify({ user_id: userId, icon }) });
+    },
+    async updateBio(userId, bio) {
+        return await this._fetch('/friends/bio', { method: 'PUT', body: JSON.stringify({ user_id: userId, bio }) });
     }
 };
 

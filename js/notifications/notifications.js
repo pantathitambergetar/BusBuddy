@@ -86,6 +86,25 @@ const NotificationsModule = {
             }
         });
 
+        // Permintaan teman masuk (Friends)
+        const myId = user.id || user.nisn || '';
+        const fRows = (window.FriendsModule && FriendsModule.friendships) || [];
+        fRows.forEach(f => {
+            if (f.status === 'pending' && f.target_id === myId) {
+                const reqUser = (students || []).find(s => s.id === f.requester_id);
+                const reqName = reqUser ? reqUser.nama : f.requester_id;
+                list.unshift({
+                    key: `friend-req-${f.id}`,
+                    icon: '👋',
+                    tone: 'pending',
+                    title: `${reqName} ingin berteman`,
+                    desc: 'Terima untuk membuka ikon pertemanan bersama.',
+                    friendId: f.id,
+                    time: this._formatTime(f.updated_at || f.created_at)
+                });
+            }
+        });
+
         // Deteksi otomatis jarak GPS <= 300m untuk nebeng yang sedang approved
         const active = window.RidesModule && RidesModule.activeNebeng;
         if (active && (active.status || '').toLowerCase() === 'approved' && userCoords) {
@@ -147,11 +166,16 @@ const NotificationsModule = {
             const isUnread = !readSet.has(item.key);
             const tag = item.href ? 'a' : 'div';
             const hrefAttr = item.href ? `href="${item.href}"` : '';
+            const actions = item.friendId ? `<div class="notif-friend-actions" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-teal notif-mini-btn" onclick="FriendsModule.respond(${item.friendId}, 'accepted')">Terima</button>
+                <button type="button" class="btn btn-secondary notif-mini-btn" onclick="FriendsModule.respond(${item.friendId}, 'rejected')">Tolak</button>
+            </div>` : '';
             return `<${tag} ${hrefAttr} class="notif-item tone-${item.tone} ${isUnread ? 'unread' : ''}" onclick="NotificationsModule.markOneRead('${item.key}')">
                 <span class="notif-item-icon">${item.icon}</span>
                 <div class="notif-item-body">
                     <div class="notif-item-title">${item.title}</div>
                     <div class="notif-item-desc">${item.desc}</div>
+                    ${actions}
                     ${item.time ? `<div class="notif-item-time">${item.time}</div>` : ''}
                 </div>
             </${tag}>`;

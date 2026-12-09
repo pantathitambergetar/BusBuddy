@@ -19,6 +19,7 @@ const requestsRouter = require('./routes/requests');
 const authRouter     = require('./routes/auth');
 const migrateRouter  = require('./routes/migrate');
 const nebengRouter   = require('./routes/nebeng');
+const friendsRouter  = require('./routes/friends');
 
 const app  = express();
 const PORT = process.env.SERVER_PORT || 3000;
@@ -193,6 +194,7 @@ app.use('/api/teachers', teachersRouter);
 app.use('/api/requests', requestsRouter);
 app.use('/api/migrate',  migrateRouter);
 app.use('/api/nebeng',   nebengRouter);
+app.use('/api/friends',  friendsRouter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
