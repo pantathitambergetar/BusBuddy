@@ -26,7 +26,7 @@
     --radius-sm: 10px;
     --radius-md: 14px;
     --radius-lg: 20px;
-    --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 * {
@@ -1286,6 +1286,12 @@ body {
     letter-spacing: 0.03em;
 }
 
+.reg-section-divider {
+    height: 1px;
+    background: var(--cream-border);
+    margin: 12px 0 14px;
+}
+
 .captcha-refresh-btn {
     background: none;
     border: none;
@@ -1937,9 +1943,10 @@ body {
 .lb-rank {
     width: 30px;
     text-align: center;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     color: var(--navy);
+    font-variant-numeric: tabular-nums;
     flex-shrink: 0;
 }
 
@@ -1968,6 +1975,7 @@ body {
     font-size: 14px;
     font-weight: 800;
     color: var(--tangerine-hover);
+    font-variant-numeric: tabular-nums;
     flex-shrink: 0;
 }
 
@@ -2151,9 +2159,8 @@ body {
 }
 
 .rec-card {
-    background: #ffffff;
+    background: var(--cream-light);
     border: 1px solid var(--cream-border);
-    border-left: 3px solid var(--tangerine);
     border-radius: 8px;
     padding: 8px 10px;
     margin-bottom: 6px;

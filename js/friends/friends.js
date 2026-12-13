@@ -93,15 +93,15 @@ const FriendsModule = {
             if (!rel || rel.status === 'rejected') {
                 friendCtrl = `<button type="button" class="btn btn-primary btn-block" onclick="FriendsModule.sendRequest('${safeId}')">+ Tambah Teman</button>`;
             } else if (rel.status === 'pending' && rel.isRequester) {
-                friendCtrl = `<div class="profile-status-pill">⏳ Menunggu konfirmasi pertemanan</div>`;
+                friendCtrl = `<div class="profile-status-pill">Menunggu konfirmasi pertemanan</div>`;
             } else if (rel.status === 'pending' && !rel.isRequester) {
                 friendCtrl = `<div class="profile-btn-row">
-                    <button type="button" class="btn btn-teal" onclick="FriendsModule.respond(${recId}, 'accepted')">✅ Terima Teman</button>
+                    <button type="button" class="btn btn-teal" onclick="FriendsModule.respond(${recId}, 'accepted')">Terima Teman</button>
                     <button type="button" class="btn btn-secondary" onclick="FriendsModule.respond(${recId}, 'rejected')">Tolak</button>
                 </div>`;
             } else if (rel.status === 'accepted') {
                 const iconButtons = this.ICONS.map(ic =>
-                    `<button type="button" class="icon-pick-btn ${rel.record.custom_icon === ic ? 'active' : ''}" onclick="FriendsModule.setIcon(${recId}, '${this._esc(ic)}')">${this._esc(ic)}</button>`
+                    `<button type="button" aria-label="Pilih ikon ${this._esc(ic)}" class="icon-pick-btn ${rel.record.custom_icon === ic ? 'active' : ''}" onclick="FriendsModule.setIcon(${recId}, '${this._esc(ic)}')">${this._esc(ic)}</button>`
                 ).join('');
                 friendCtrl = `
                     <div class="profile-section-label">Ikon Pertemanan Bersama (${safeIcon})</div>
@@ -120,8 +120,8 @@ const FriendsModule = {
                 <div class="profile-hero-name">${safeNama} ${rel && rel.status === 'accepted' ? `<span class="friend-icon-pill">${safeIcon}</span>` : ''}</div>
                 <div class="profile-hero-sub">${safeKelas} • ${meta.title}</div>
                 <div class="profile-stats-row">
-                    <span class="profile-stat-chip">⭐ ${poin} Poin</span>
-                    <span class="profile-stat-chip">🔥 ${streak} Streak</span>
+                    <span class="profile-stat-chip">${poin} Poin</span>
+                    <span class="profile-stat-chip">${streak} Streak</span>
                 </div>
             </div>
             <div class="profile-modal-content">${actionHtml}</div>`;
@@ -205,7 +205,6 @@ const FriendsModule = {
         if (!container) return;
         const isPemberi = this.leaderboardMode === 'pemberi';
         const rows = isPemberi ? (this.leaderboardData.topPemberi || []) : (this.leaderboardData.topPeminta || []);
-        const medals = ['🥇', '🥈', '🥉'];
 
         const listHtml = rows.length === 0
             ? `<div class="notif-empty">Belum ada data peringkat. Selesaikan nebeng untuk mengumpulkan poin!</div>`
@@ -213,12 +212,12 @@ const FriendsModule = {
                 const poin = isPemberi ? (s.beri_nebeng_poin || 0) : (s.nebeng_poin || 0);
                 const count = isPemberi ? (s.beri_nebeng_count || 0) : (s.nebeng_count || 0);
                 const meta = this.getBannerMeta(s.poin || 0);
-                const rankBadge = medals[i] || `#${i + 1}`;
+                const rankBadge = `#${i + 1}`;
                 return `<div class="lb-row ${i < 3 ? `lb-top-${i + 1}` : ''}" onclick="FriendsModule.openProfile('${this._esc(s.id)}')">
                     <div class="lb-rank">${rankBadge}</div>
                     <div class="lb-info">
                         <div class="lb-name">${this._esc(s.nama)}</div>
-                        <div class="lb-sub">${this._esc(s.kelas || 'SMAN 5')} • ${meta.title} • ${parseInt(count, 10) || 0}x • 🔥 ${parseInt(s.streak, 10) || 0}</div>
+                        <div class="lb-sub">${this._esc(s.kelas || 'SMAN 5')} • ${meta.title} • ${parseInt(count, 10) || 0}x • Streak ${parseInt(s.streak, 10) || 0}</div>
                     </div>
                     <div class="lb-points">${parseInt(poin, 10) || 0}<span>poin</span></div>
                 </div>`;
@@ -226,8 +225,8 @@ const FriendsModule = {
 
         container.innerHTML = `
             <div class="lb-switch" role="tablist">
-                <button type="button" class="lb-tab ${!isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('peminta')">🙋 Top Nebeng</button>
-                <button type="button" class="lb-tab ${isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('pemberi')">🚗 Top Memberi</button>
+                <button type="button" class="lb-tab ${!isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('peminta')">Top Nebeng</button>
+                <button type="button" class="lb-tab ${isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('pemberi')">Top Memberi</button>
             </div>
             <div class="lb-hint">${isPemberi ? 'Peringkat siswa paling sering memberi tebengan' : 'Peringkat siswa paling rajin nebeng bareng'} (Sabtu/Minggu tidak memutus streak).</div>
             <div class="cards-list">${listHtml}</div>`;
