@@ -221,6 +221,27 @@ const App = {
                 NotificationsModule.togglePanel(false);
             }
         });
+
+        // Easter egg: ketuk 2x ikon BusBuddy -> melaju ke kanan keluar layar lalu kembali
+        document.querySelectorAll('.brand-logo-img, .auth-logo-img').forEach(logo => {
+            let lastTap = 0;
+            const triggerBus = () => {
+                if (logo.classList.contains('bus-zooming')) return;
+                logo.classList.add('bus-zooming');
+                logo.addEventListener('animationend', () => logo.classList.remove('bus-zooming'), { once: true });
+            };
+            logo.addEventListener('dblclick', triggerBus);
+            logo.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTap < 320) {
+                    e.preventDefault();
+                    triggerBus();
+                    lastTap = 0;
+                } else {
+                    lastTap = now;
+                }
+            });
+        });
     },
 
     onUserLocationFound(lat, lng) {

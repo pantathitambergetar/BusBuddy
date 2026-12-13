@@ -133,7 +133,25 @@ body {
     width: auto;
     object-fit: contain;
     flex-shrink: 0;
+    cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bus-drive-easter-egg {
+    0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+    8% { transform: translateX(-6px) rotate(-2deg); opacity: 1; }
+    46% { transform: translateX(110vw) rotate(1deg); opacity: 1; }
+    47% { transform: translateX(-140px) rotate(0deg); opacity: 0; }
+    54% { transform: translateX(-140px) rotate(0deg); opacity: 1; }
+    92% { transform: translateX(4px) rotate(1deg); opacity: 1; }
+    100% { transform: translateX(0) rotate(0deg); opacity: 1; }
+}
+
+.bus-zooming {
+    animation: bus-drive-easter-egg 2.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    position: relative;
+    z-index: 1200;
 }
 
 .auth-logo-img {
