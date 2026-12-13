@@ -265,13 +265,17 @@ const App = {
 
     setSheetState(state) {
         const wrap = document.querySelector('.main-wrapper');
+        const sidebar = wrap && wrap.querySelector('.sidebar');
+        const fabs = wrap && wrap.querySelector('.floating-controls');
         if (!wrap) return;
         this.sheetState = state;
+        if (sidebar) { sidebar.style.transition = ''; sidebar.style.height = ''; sidebar.style.maxHeight = ''; }
+        if (fabs) { fabs.style.transition = ''; fabs.style.bottom = ''; fabs.style.opacity = ''; }
         wrap.classList.remove('sheet-collapsed', 'sheet-full');
         if (state === 'collapsed') wrap.classList.add('sheet-collapsed');
         else if (state === 'full') wrap.classList.add('sheet-full');
         if (window.RidesModule) {
-            RidesModule.isMobileExpanded = (state === 'full') || wrap.classList.contains('view-list-only');
+            RidesModule.isMobileExpanded = (state === 'full');
             RidesModule.renderFriendsList();
         }
         if (window.MapView && MapView.map) setTimeout(() => MapView.map.invalidateSize(), 280);
@@ -279,20 +283,49 @@ const App = {
 
     setupMobileSheet() {
         const handle = document.querySelector('.mobile-sheet-handle');
-        if (!handle) return;
+        const wrap = document.querySelector('.main-wrapper');
+        const sidebar = wrap && wrap.querySelector('.sidebar');
+        const fabs = wrap && wrap.querySelector('.floating-controls');
+        if (!handle || !wrap || !sidebar) return;
+
         let startY = 0;
+        let startH = 0;
+        let lastDy = 0;
         let skipClick = false;
-        handle.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
-        handle.addEventListener('touchend', (e) => {
-            const dy = e.changedTouches[0].clientY - startY;
-            if (dy < -30) {
+
+        handle.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            startH = sidebar.getBoundingClientRect().height;
+            lastDy = 0;
+            sidebar.style.transition = 'none';
+            if (fabs) fabs.style.transition = 'none';
+        }, { passive: true });
+
+        handle.addEventListener('touchmove', (e) => {
+            lastDy = e.touches[0].clientY - startY;
+            const maxH = wrap.clientHeight * 0.94;
+            const nextH = Math.max(36, Math.min(maxH, startH - lastDy));
+            sidebar.style.height = `${nextH}px`;
+            sidebar.style.maxHeight = `${nextH}px`;
+            if (fabs) {
+                fabs.style.bottom = `${nextH + 12}px`;
+                fabs.style.opacity = nextH > wrap.clientHeight * 0.68 ? '0' : '1';
+            }
+        }, { passive: true });
+
+        handle.addEventListener('touchend', () => {
+            if (Math.abs(lastDy) >= 30) {
                 skipClick = true;
-                this.setSheetState(this.sheetState === 'collapsed' ? 'half' : 'full');
-            } else if (dy > 30) {
-                skipClick = true;
-                this.setSheetState(this.sheetState === 'full' ? 'half' : 'collapsed');
+                if (lastDy < -30) {
+                    this.setSheetState(this.sheetState === 'collapsed' ? 'half' : 'full');
+                } else {
+                    this.setSheetState(this.sheetState === 'full' ? 'half' : 'collapsed');
+                }
+            } else {
+                this.setSheetState(this.sheetState);
             }
         });
+
         handle.addEventListener('click', () => {
             if (skipClick) { skipClick = false; return; }
             const next = this.sheetState === 'half' ? 'full' : (this.sheetState === 'full' ? 'collapsed' : 'half');
