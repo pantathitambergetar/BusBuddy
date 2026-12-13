@@ -227,6 +227,12 @@
         </div>
 
         <div class="navbar-right">
+            <button type="button" id="profileNavBtn" class="notif-btn" onclick="App.currentUser && FriendsModule.openProfile(App.currentUser.id || App.currentUser.nisn)" title="Profil &amp; Bio Saya" aria-label="Profil Saya">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+            </button>
+
             <button type="button" id="notifBtn" class="notif-btn" onclick="NotificationsModule.togglePanel()" title="Notifikasi Nebeng" aria-label="Notifikasi Nebeng" aria-expanded="false" aria-controls="notifPanel">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -320,20 +326,12 @@
                 <div class="filter-box">
                     <div class="filter-header-row">
                         <div class="filter-title">Radius Jarak</div>
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <button onclick="App.currentUser && FriendsModule.openProfile(App.currentUser.id || App.currentUser.nisn)" class="btn-nearest" title="Edit bio &amp; lihat banner profilmu">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                                </svg>
-                                <span>Profil Saya</span>
-                            </button>
-                            <button onclick="App.searchNearestRide()" class="btn-nearest" title="Cari rekomendasi tebengan terdekat">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
-                                </svg>
-                                <span>Cari Terdekat</span>
-                            </button>
-                        </div>
+                        <button onclick="App.searchNearestRide()" class="btn-nearest" title="Cari rekomendasi tebengan terdekat">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <span>Cari Terdekat</span>
+                        </button>
                     </div>
                     <div class="filter-chips">
                         <button class="chip active" data-filter-distance="all">Semua</button>
