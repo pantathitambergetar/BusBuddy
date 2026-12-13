@@ -15,7 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
     <!-- Stylesheet Utama BusBuddy -->
-    <link rel="stylesheet" href="style.css?v=2.6" />
+    <link rel="stylesheet" href="style.css?v=2.7" />
 </head>
 <body>
 
@@ -323,7 +323,10 @@
                         <div class="filter-title">Radius Jarak</div>
                         <div style="display:flex; gap:6px; align-items:center;">
                             <button onclick="App.currentUser && FriendsModule.openProfile(App.currentUser.id || App.currentUser.nisn)" class="btn-nearest" title="Edit bio &amp; lihat banner profilmu">
-                                <span>👤 Profil Saya</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                <span>Profil Saya</span>
                             </button>
                             <button onclick="App.searchNearestRide()" class="btn-nearest" title="Cari rekomendasi tebengan terdekat">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -519,7 +522,7 @@
     <script src="lib/whatsappTemplates.js?v=2.2"></script>
     <script src="js/auth/auth.js"></script>
     <script src="js/friends/friends.js?v=1.2"></script>
-    <script src="js/rides/rides.js?v=2.7"></script>
+    <script src="js/rides/rides.js?v=2.8"></script>
     <script src="js/admin/admin.js"></script>
     <script src="js/dashboard/dashboard.js"></script>
     <script src="js/emergency/sos.js"></script>

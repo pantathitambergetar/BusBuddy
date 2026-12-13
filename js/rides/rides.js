@@ -34,10 +34,10 @@ const RidesModule = {
 
         let nebengHtml = '';
         if (this.finishedWaLink) {
-            nebengHtml = `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; margin-top:8px;">
-                <b style="color:#15803d; font-size:12px;">🏁 Nebeng Selesai!</b>
-                <a href="${this.finishedWaLink}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; margin-top:6px; font-weight:700; border-radius:6px; text-decoration:none;">💬 Kirim Pesan Selesai via WhatsApp</a>
-                <button onclick="RidesModule.clearActiveNebeng()" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:10px; padding:4px;">Tutup</button>
+            nebengHtml = `<div class="ride-status-box ride-status-finished">
+                <b>Nebeng Selesai</b>
+                <a href="${this._esc(this.finishedWaLink)}" target="_blank" class="btn btn-wa btn-block" style="margin-top:6px;">Kirim Pesan Selesai via WhatsApp</a>
+                <button onclick="RidesModule.clearActiveNebeng()" class="btn btn-secondary btn-block btn-sm" style="margin-top:6px;">Tutup</button>
             </div>`;
         } else if (this.activeNebeng) {
             const st = (this.activeNebeng.status || 'pending').toLowerCase();
@@ -51,37 +51,37 @@ const RidesModule = {
                 ) : '#');
 
                 const cancelLabel = (this.activeNebeng.jenis || 'minta') === 'ajak' ? 'Batalkan Ajakan' : 'Batalkan Permintaan';
-                const cancelBtn = `<button onclick="RidesModule.cancelNebeng(${this.activeNebeng.id})" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:11px; padding:6px;">${cancelLabel}</button>`;
+                const cancelBtn = `<button onclick="RidesModule.cancelNebeng(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn btn-secondary btn-block btn-sm" style="margin-top:6px;">${cancelLabel}</button>`;
                 const safeTarget = this._esc(targetNama);
                 const safeTitik = this._esc(this.activeNebeng.titik_jemput);
                 const safeJam = this._esc(this.activeNebeng.jam_berangkat);
                 const safeLink = this._esc(linkWa);
-                nebengHtml = isPeminta ? `<div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
-                    <b style="color:#92400e;">⏳ Menunggu Konfirmasi</b>
-                    <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu konfirmasi dari <b>${safeTarget}</b> (${safeTitik} • ${safeJam}).</p>
-                    <a href="${safeLink}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim / Buka WhatsApp</a>
+                nebengHtml = isPeminta ? `<div class="ride-status-box ride-status-pending">
+                    <b>Menunggu Konfirmasi</b>
+                    <p>Menunggu konfirmasi dari <b>${safeTarget}</b> (${safeTitik} • ${safeJam}).</p>
+                    <a href="${safeLink}" target="_blank" class="btn btn-wa btn-block">Kirim / Buka WhatsApp</a>
                     ${cancelBtn}
-                </div>` : `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
-                    <b style="color:#1e3a8a;">📩 Permintaan Nebeng Masuk!</b>
-                    <p style="color:#475569; font-size:11px; margin:4px 0 8px 0;"><b>${safeTarget}</b> ingin nebeng jam ${safeJam}.</p>
-                    <a href="/nebeng/${parseInt(this.activeNebeng.id, 10) || 0}" class="btn btn-primary" style="display:block; text-align:center; padding:7px; font-size:11px; text-decoration:none;">👉 Buka Halaman Persetujuan</a>
+                </div>` : `<div class="ride-status-box ride-status-pending">
+                    <b>Permintaan Nebeng Masuk</b>
+                    <p><b>${safeTarget}</b> ingin nebeng jam ${safeJam}.</p>
+                    <a href="/nebeng/${parseInt(this.activeNebeng.id, 10) || 0}" class="btn btn-primary btn-block btn-sm">Buka Halaman Persetujuan</a>
                 </div>`;
             } else if (st === 'approved') {
                 const safeTarget = this._esc(targetNama);
                 const safeJam = this._esc(this.activeNebeng.jam_berangkat);
                 const nearbyBtn = !isPeminta
-                    ? `<button onclick="RidesModule.notifyNearby(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn btn-primary" style="width:100%; margin-bottom:6px; padding:7px; font-weight:700;">📍 Kabari: Sudah di Dekatmu</button>`
+                    ? `<button onclick="RidesModule.notifyNearby(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn btn-teal btn-block btn-sm" style="margin-bottom:6px;">Kabari: Sudah di Dekatmu</button>`
                     : '';
-                nebengHtml = `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
-                    <b style="color:#15803d;">🚗 Nebeng Sedang Berjalan</b>
-                    <p style="color:#166534; font-size:11px; margin:4px 0 8px 0;">${isPeminta ? `Kamu dapat tebengan dari <b>${safeTarget}</b>! Berangkat jam ${safeJam}` : `Memberi tebengan ke <b>${safeTarget}</b> (Jam ${safeJam})`}</p>
+                nebengHtml = `<div class="ride-status-box ride-status-approved">
+                    <b style="color:#15803d;">Nebeng Sedang Berjalan</b>
+                    <p>${isPeminta ? `Kamu dapat tebengan dari <b>${safeTarget}</b>! Berangkat jam ${safeJam}` : `Memberi tebengan ke <b>${safeTarget}</b> (Jam ${safeJam})`}</p>
                     ${nearbyBtn}
-                    <button onclick="App.finishNebeng(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn" style="background:#f59e0b; color:#182A4A; border:none; width:100%; padding:8px; font-weight:800; border-radius:6px; cursor:pointer;">🏁 Akhiri Nebeng / Sudah Sampai</button>
+                    <button onclick="App.finishNebeng(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn btn-primary btn-block">Akhiri Nebeng / Sudah Sampai</button>
                 </div>`;
             } else if (st === 'rejected') {
-                nebengHtml = `<div style="background:#fee2e2; border:1px solid #fecaca; border-radius:8px; padding:10px; margin-top:8px; font-size:12px; color:#991b1b;">
-                    <b>❌ Maaf, permintaan ditolak</b>
-                    <button onclick="RidesModule.clearActiveNebeng()" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:10px; padding:4px;">Tutup</button>
+                nebengHtml = `<div class="ride-status-box ride-status-rejected">
+                    <b>Maaf, permintaan ditolak</b>
+                    <button onclick="RidesModule.clearActiveNebeng()" class="btn btn-secondary btn-block btn-sm" style="margin-top:6px;">Tutup</button>
                 </div>`;
             }
         }
@@ -116,11 +116,10 @@ const RidesModule = {
             }
             if (document.querySelector('.main-wrapper.view-list-only') && App.setMobileView) App.setMobileView('split');
             const safeTargetNama = this._esc(targetNama);
-            container.innerHTML = `<div style="background:var(--cream-light); border:1px solid var(--cream-border); border-radius:12px; padding:16px; text-align:center; font-size:12px;">
-                <div style="font-size:26px; margin-bottom:6px;">🔒</div>
+            container.innerHTML = `<div class="waiting-lock-card">
                 <b style="color:var(--navy); font-size:13px;">Menunggu Konfirmasi ${safeTargetNama}</b>
-                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. ${targetOnline ? `Lihat pin lokasi <b>${safeTargetNama}</b> di peta.` : `<b>${safeTargetNama}</b> sedang offline (peta diarahkan ke SMAN 5 Surabaya).`}</p>
-                <button onclick="MapView.map && MapView.map.setView([${Number(tLat) || SEKOLAH_DATA.lat}, ${Number(tLng) || SEKOLAH_DATA.lng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetOnline ? safeTargetNama : 'SMAN 5'}</button>
+                <p>Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. ${targetOnline ? `Lihat pin lokasi <b>${safeTargetNama}</b> di peta.` : `<b>${safeTargetNama}</b> sedang offline (peta diarahkan ke SMAN 5 Surabaya).`}</p>
+                <button onclick="MapView.map && MapView.map.setView([${Number(tLat) || SEKOLAH_DATA.lat}, ${Number(tLng) || SEKOLAH_DATA.lng}], 16)" class="btn btn-primary btn-block">Fokus ke Pin ${targetOnline ? safeTargetNama : 'SMAN 5'}</button>
             </div>`;
             return;
         }
@@ -148,13 +147,13 @@ const RidesModule = {
 
         if (App.studentsData.length === 0 || (App.studentsData.length === 1 && currentId)) {
             this._lastCardsHtml = '';
-            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-size:12px;"><b>Belum Ada Teman Terdaftar</b></div>`;
+            container.innerHTML = `<div class="empty-state-box"><b>Belum Ada Teman Terdaftar</b></div>`;
             return;
         }
 
         if (allOthers.length === 0) {
             this._lastCardsHtml = '';
-            container.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b; font-size:12px;"><b>Tidak ada teman di radius ini</b></div>`;
+            container.innerHTML = `<div class="empty-state-box"><b>Tidak ada teman di radius ini</b></div>`;
             return;
         }
 
@@ -170,12 +169,12 @@ const RidesModule = {
         let jarakBadge = '';
         if (isOnline && NavigationModule.userCoords) {
             const km = NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], student.lat, student.lng);
-            jarakBadge = `<span style="background:#eff6ff; border:1px solid #bfdbfe; padding:2px 8px; border-radius:99px; font-weight:600; font-size:11px; color:#1d4ed8;">📍 ${km.toFixed(1)} km</span>`;
+            jarakBadge = `<span class="badge-distance">${km.toFixed(1)} km</span>`;
         }
 
         const stBadge = isOnline 
-            ? '<span style="background:#dcfce7; color:#15803d; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px;">🟢 Online</span>'
-            : '<span style="background:#f1f5f9; color:#475569; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px;">⚪ Offline</span>';
+            ? '<span class="badge-status badge-status-online"><span class="badge-status-dot"></span>Online</span>'
+            : '<span class="badge-status badge-status-offline"><span class="badge-status-dot"></span>Offline</span>';
 
         const focusLat = isOnline ? student.lat : SEKOLAH_DATA.lat;
         const focusLng = isOnline ? student.lng : SEKOLAH_DATA.lng;
@@ -198,8 +197,8 @@ const RidesModule = {
                     </div>
                 </div>
                 <div class="student-actions" onclick="event.stopPropagation()">
-                    <button class="btn btn-primary" onclick="App.offerRideTo('${safeId}')">🚗 Ajak Berangkat</button>
-                    <button class="btn btn-teal" onclick="App.requestRide('${safeId}')">🙋 Minta Nebeng</button>
+                    <button class="btn btn-primary" onclick="App.offerRideTo('${safeId}')">Ajak Berangkat</button>
+                    <button class="btn btn-teal" onclick="App.requestRide('${safeId}')">Minta Nebeng</button>
                 </div>
             </div>
         `;
@@ -397,14 +396,14 @@ const RidesModule = {
             return;
         }
 
-        let html = `<div style="font-size:11px; font-weight:700; color:#92400e; background:#fef3c7; padding:4px 8px; border-radius:6px; margin-bottom:6px;">🎯 Rekomendasi Terdekat</div>`;
+        let html = `<div class="rec-header">Rekomendasi Terdekat</div>`;
         candidates.forEach((s, i) => {
             const safeId = this._esc(s.id);
-            html += `<div style="background:white; border:1px solid #fde68a; border-left:3px solid #f59e0b; border-radius:6px; padding:6px 8px; margin-bottom:6px; font-size:11px;">
-                <div style="display:flex; justify-content:space-between;"><b>#${i+1} ${this._esc(s.nama)}</b><span style="color:#92400e; font-weight:700;">📍 ${s._dist.toFixed(1)} km</span></div>
-                <div style="margin-top:4px; display:flex; gap:4px;">
-                    <button class="btn btn-primary" style="font-size:10px; padding:4px 8px; min-height:28px;" onclick="App.offerRideTo('${safeId}')">🚗 Ajak</button>
-                    <button class="btn btn-teal" style="font-size:10px; padding:4px 8px; min-height:28px;" onclick="App.requestRide('${safeId}')">🙋 Minta Nebeng</button>
+            html += `<div class="rec-card">
+                <div class="rec-card-top"><b>#${i + 1} ${this._esc(s.nama)}</b><span class="rec-dist">${s._dist.toFixed(1)} km</span></div>
+                <div class="rec-actions">
+                    <button class="btn btn-primary btn-sm" onclick="App.offerRideTo('${safeId}')">Ajak Berangkat</button>
+                    <button class="btn btn-teal btn-sm" onclick="App.requestRide('${safeId}')">Minta Nebeng</button>
                 </div>
             </div>`;
         });

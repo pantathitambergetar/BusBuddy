@@ -124,21 +124,6 @@ body {
     min-width: 0;
 }
 
-.brand-icon {
-    width: 38px;
-    height: 38px;
-    background: var(--tangerine);
-    color: var(--navy);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(255, 138, 31, 0.35);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.brand-section:hover .brand-icon,
 .brand-section:hover .brand-logo-img {
     transform: rotate(-3deg) scale(1.05);
 }
@@ -217,10 +202,6 @@ body {
     flex-shrink: 0;
 }
 
-.notif-wrapper {
-    position: relative;
-}
-
 .notif-btn {
     position: relative;
     display: inline-flex;
@@ -256,7 +237,6 @@ body {
     align-items: center;
     justify-content: center;
     border: 2px solid var(--navy);
-    animation: live-pulse 2s infinite;
 }
 
 .notif-overlay {
@@ -1207,20 +1187,6 @@ body {
     gap: 12px;
 }
 
-.auth-header-icon {
-    width: 44px;
-    height: 44px;
-    background: var(--tangerine);
-    color: var(--navy);
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(255, 138, 31, 0.38);
-    animation: bus-float 3.2s ease-in-out infinite;
-}
-
 .auth-header-text h2 {
     font-size: 19px;
     font-weight: 800;
@@ -2057,4 +2023,162 @@ body {
     display: flex;
     gap: 6px;
     margin-bottom: 6px;
+}
+
+/* ==============================================================================
+   15. KARTU STATUS NEBENG, BADGE TEMAN & REKOMENDASI
+   ============================================================================== */
+.ride-status-box {
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    margin-top: 4px;
+    font-size: 12px;
+    border: 1px solid var(--cream-border);
+    background: var(--cream-light);
+    color: var(--text-main);
+}
+
+.ride-status-box p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 4px 0 8px;
+    line-height: 1.45;
+}
+
+.ride-status-pending {
+    background: var(--tangerine-soft);
+    border-color: rgba(255, 138, 31, 0.4);
+}
+
+.ride-status-approved {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.ride-status-rejected {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+.ride-status-finished {
+    background: var(--cream);
+    border-color: var(--cream-border);
+}
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+
+.badge-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.badge-status-online {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.badge-status-online .badge-status-dot {
+    background: #16a34a;
+}
+
+.badge-status-offline {
+    background: var(--cream);
+    color: var(--text-muted);
+    border: 1px solid var(--cream-border);
+}
+
+.badge-status-offline .badge-status-dot {
+    background: #94a3b8;
+}
+
+.badge-distance {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--cream);
+    border: 1px solid var(--cream-border);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--navy);
+}
+
+.waiting-lock-card {
+    background: var(--cream-light);
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.waiting-lock-card p {
+    color: var(--text-secondary);
+    margin: 6px 0 10px;
+    line-height: 1.45;
+}
+
+.empty-state-box {
+    text-align: center;
+    padding: 24px 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.rec-header {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--navy);
+    background: var(--tangerine-soft);
+    border: 1px solid rgba(255, 138, 31, 0.35);
+    padding: 5px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+}
+
+.rec-card {
+    background: #ffffff;
+    border: 1px solid var(--cream-border);
+    border-left: 3px solid var(--tangerine);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.rec-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.rec-dist {
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.rec-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+}
+
+.btn-sm {
+    font-size: 11px;
+    padding: 5px 10px;
+    min-height: 30px;
 }
