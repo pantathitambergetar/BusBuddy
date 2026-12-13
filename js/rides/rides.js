@@ -290,8 +290,8 @@ const RidesModule = {
 
     async finishNebeng(nebengId) {
         if (!this.activeNebeng) return;
-        const targetWa = (App.currentUser && App.currentUser.nama === this.activeNebeng.peminta_nama)
-            ? this.activeNebeng.pemberi_wa : this.activeNebeng.peminta_wa;
+        const isPeminta = App.currentUser && App.currentUser.nama === this.activeNebeng.peminta_nama;
+        const targetWa = isPeminta ? this.activeNebeng.pemberi_wa : this.activeNebeng.peminta_wa;
 
         const res = await ApiService.updateNebengStatus(nebengId, 'finished');
         if (res && res.success) {
@@ -304,7 +304,10 @@ const RidesModule = {
             this.activeNebeng = null;
             window.open(this.finishedWaLink, '_blank');
             this.renderUserRideStatus();
-            App.showToast("🏁 Nebeng selesai! Kirim pesan terima kasih via WhatsApp.");
+            if (ApiService.isOnline) await ApiService.syncAll(false);
+            const reward = res.pointsAwarded && (isPeminta ? res.pointsAwarded.peminta : res.pointsAwarded.pemberi);
+            const ptsMsg = reward ? ` (+${reward.earned} Poin, Streak 🔥${reward.streak})` : '';
+            App.showToast(`🏁 Nebeng selesai!${ptsMsg}`);
         } else {
             App.showToast("Gagal mengakhiri nebeng.");
         }

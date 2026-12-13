@@ -13,6 +13,11 @@ async function ensureFriendsSchema() {
             ALTER TABLE siswa ADD COLUMN IF NOT EXISTS bio VARCHAR(200) DEFAULT '';
             ALTER TABLE siswa ADD COLUMN IF NOT EXISTS poin INT DEFAULT 0;
             ALTER TABLE siswa ADD COLUMN IF NOT EXISTS streak INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS last_nebeng_date DATE;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS nebeng_poin INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS nebeng_count INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS beri_nebeng_poin INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS beri_nebeng_count INT DEFAULT 0;
             CREATE TABLE IF NOT EXISTS friendships (
                 id            SERIAL       PRIMARY KEY,
                 requester_id  VARCHAR(50)  NOT NULL,
@@ -144,6 +149,23 @@ router.put('/:id/icon', async (req, res) => {
             return res.status(404).json({ success: false, message: 'Pertemanan tidak ditemukan.' });
         }
         res.json({ success: true, data: rows[0] });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// GET /api/friends/leaderboard — 2 leaderboard terpisah (Top Nebeng & Top Memberi Nebeng)
+router.get('/leaderboard', async (req, res) => {
+    await ensureFriendsSchema();
+    try {
+        const cols = 'id, nama, kelas, COALESCE(poin,0) AS poin, COALESCE(streak,0) AS streak, COALESCE(nebeng_poin,0) AS nebeng_poin, COALESCE(nebeng_count,0) AS nebeng_count, COALESCE(beri_nebeng_poin,0) AS beri_nebeng_poin, COALESCE(beri_nebeng_count,0) AS beri_nebeng_count';
+        const [topPeminta] = await pool.query(
+            `SELECT ${cols} FROM siswa ORDER BY COALESCE(nebeng_poin,0) DESC, COALESCE(nebeng_count,0) DESC, nama ASC LIMIT 15`
+        );
+        const [topPemberi] = await pool.query(
+            `SELECT ${cols} FROM siswa ORDER BY COALESCE(beri_nebeng_poin,0) DESC, COALESCE(beri_nebeng_count,0) DESC, nama ASC LIMIT 15`
+        );
+        res.json({ success: true, data: { topPeminta: topPeminta || [], topPemberi: topPemberi || [] } });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }

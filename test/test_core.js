@@ -132,4 +132,11 @@ assert.ok(friendsRouteSrc.includes("'/request'") && friendsRouteSrc.includes("'/
 assert.ok(friendsClientSrc.includes('banner-tier-0') && friendsClientSrc.includes('banner-tier-3'), 'Banner harus punya tier bertingkat berdasarkan poin');
 console.log('✅ 15. Fitur Friends, Banner & Shared Icon: PASS');
 
-console.log('\n🎉 SEMUA 15 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 16. Uji Kalkulator Poin & Weekday Streak (Sabtu/Minggu tidak memutus streak)
+const { calculateStreakReward } = require('../server/lib/points');
+assert.deepStrictEqual(calculateStreakReward(0, null, '2026-12-07'), { newStreak: 1, earned: 10 }, 'Nebeng pertama harus memberi 10 poin dasar');
+assert.deepStrictEqual(calculateStreakReward(9, '2026-12-04', '2026-12-07'), { newStreak: 10, earned: 100 }, 'Jumat -> Senin (lewat Sabtu/Minggu) streak harus lanjut ke 10 (100 poin)');
+assert.deepStrictEqual(calculateStreakReward(9, '2026-12-07', '2026-12-09'), { newStreak: 1, earned: 10 }, 'Senin -> Rabu (bolos Selasa) bonus streak harus kembali ke dasar (10 poin)');
+console.log('✅ 16. Kalkulator Poin & Weekday Streak: PASS');
+
+console.log('\n🎉 SEMUA 16 PENGUJIAN INTI BERHASIL! (ALL PASS)');

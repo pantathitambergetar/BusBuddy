@@ -4,6 +4,8 @@
 const FriendsModule = {
     friendships: [],
     activeProfileId: null,
+    leaderboardMode: 'peminta',
+    leaderboardData: { topPeminta: [], topPemberi: [] },
     ICONS: ['🤝', '⭐', '🔥', '🚗', '🛵', '🚌', '⚡', '💚', '👑', '🎯'],
 
     getBannerMeta(poin = 0) {
@@ -167,6 +169,56 @@ const FriendsModule = {
         } else {
             App.showToast('⚠️ Gagal menyimpan deskripsi.');
         }
+    },
+
+    async loadLeaderboard() {
+        const container = document.getElementById('leaderboardContainer');
+        if (container && !this.leaderboardData.topPeminta.length) {
+            container.innerHTML = `<div class="notif-empty">Memuat papan peringkat...</div>`;
+        }
+        if (ApiService.isOnline) {
+            const res = await ApiService.getLeaderboard();
+            if (res && res.success && res.data) this.leaderboardData = res.data;
+        }
+        this.renderLeaderboard();
+    },
+
+    switchLeaderboard(mode) {
+        this.leaderboardMode = mode === 'pemberi' ? 'pemberi' : 'peminta';
+        this.renderLeaderboard();
+    },
+
+    renderLeaderboard() {
+        const container = document.getElementById('leaderboardContainer');
+        if (!container) return;
+        const isPemberi = this.leaderboardMode === 'pemberi';
+        const rows = isPemberi ? (this.leaderboardData.topPemberi || []) : (this.leaderboardData.topPeminta || []);
+        const medals = ['🥇', '🥈', '🥉'];
+
+        const listHtml = rows.length === 0
+            ? `<div class="notif-empty">Belum ada data peringkat. Selesaikan nebeng untuk mengumpulkan poin!</div>`
+            : rows.map((s, i) => {
+                const poin = isPemberi ? (s.beri_nebeng_poin || 0) : (s.nebeng_poin || 0);
+                const count = isPemberi ? (s.beri_nebeng_count || 0) : (s.nebeng_count || 0);
+                const meta = this.getBannerMeta(s.poin || 0);
+                const rankBadge = medals[i] || `#${i + 1}`;
+                return `<div class="lb-row ${i < 3 ? `lb-top-${i + 1}` : ''}" onclick="FriendsModule.openProfile('${s.id}')">
+                    <div class="lb-rank">${rankBadge}</div>
+                    <div class="lb-info">
+                        <div class="lb-name">${s.nama}</div>
+                        <div class="lb-sub">${s.kelas || 'SMAN 5'} • ${meta.title} • ${count}x • 🔥 ${s.streak || 0}</div>
+                    </div>
+                    <div class="lb-points">${poin}<span>poin</span></div>
+                </div>`;
+            }).join('');
+
+        container.innerHTML = `
+            <div class="lb-switch" role="tablist">
+                <button type="button" class="lb-tab ${!isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('peminta')">🙋 Top Nebeng</button>
+                <button type="button" class="lb-tab ${isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('pemberi')">🚗 Top Memberi</button>
+            </div>
+            <div class="lb-hint">${isPemberi ? 'Peringkat siswa paling sering memberi tebengan' : 'Peringkat siswa paling rajin nebeng bareng'} (Sabtu/Minggu tidak memutus streak).</div>
+            <div class="cards-list">${listHtml}</div>`;
     }
 };
 

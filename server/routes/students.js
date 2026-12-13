@@ -32,17 +32,43 @@ function rowToStudent(row) {
         bio:            row.bio || '',
         poin:           parseInt(row.poin, 10) || 0,
         streak:         parseInt(row.streak, 10) || 0,
+        nebengPoin:     parseInt(row.nebeng_poin, 10) || 0,
+        nebengCount:    parseInt(row.nebeng_count, 10) || 0,
+        beriNebengPoin: parseInt(row.beri_nebeng_poin, 10) || 0,
+        beriNebengCount: parseInt(row.beri_nebeng_count, 10) || 0,
         updatedAt:      row.updated_at
     };
 }
 
+let statsColsChecked = false;
+async function ensureStudentStatsColumns() {
+    if (statsColsChecked) return;
+    try {
+        await pool.query(`
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS bio VARCHAR(200) DEFAULT '';
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS poin INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS streak INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS last_nebeng_date DATE;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS nebeng_poin INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS nebeng_count INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS beri_nebeng_poin INT DEFAULT 0;
+            ALTER TABLE siswa ADD COLUMN IF NOT EXISTS beri_nebeng_count INT DEFAULT 0;
+        `);
+        statsColsChecked = true;
+    } catch (e) {
+        console.error('Error ensuring student stats columns:', e.message);
+    }
+}
+
 // GET /api/students — Ambil semua siswa, status dihitung dari selisih waktu updated_at vs NOW()
 router.get('/', async (req, res) => {
+    await ensureStudentStatsColumns();
     try {
         // Gunakan interval longgar (5 menit) agar toleran terhadap delay network & cold start Vercel
         const sql = `
             SELECT id, nisn, nama, kelas, absen, jenis_kelamin,
                    lat, lng, area, rute_perjalanan, no_wa, bio, poin, streak,
+                   nebeng_poin, nebeng_count, beri_nebeng_poin, beri_nebeng_count,
                    CASE 
                        WHEN status = 'offline' THEN 'offline'
                        WHEN updated_at >= NOW() - INTERVAL '5 minutes' THEN 'online'
@@ -110,6 +136,7 @@ router.get('/:nisn', async (req, res) => {
         const sql = `
             SELECT id, nisn, nama, kelas, absen, jenis_kelamin,
                    lat, lng, area, rute_perjalanan, no_wa, bio, poin, streak,
+                   nebeng_poin, nebeng_count, beri_nebeng_poin, beri_nebeng_count,
                    CASE 
                        WHEN status = 'offline' THEN 'offline'
                        WHEN updated_at >= NOW() - INTERVAL '5 minutes' THEN 'online'

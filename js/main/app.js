@@ -189,6 +189,9 @@ const App = {
                 if (ApiService.isOnline) {
                     await ApiService.syncAll(btn.dataset.tab === 'tabGuru' || btn.dataset.tab === 'tabDeveloper');
                 }
+                if (btn.dataset.tab === 'tabLeaderboard' && window.FriendsModule) {
+                    FriendsModule.loadLeaderboard();
+                }
                 this.renderAll();
             });
         });

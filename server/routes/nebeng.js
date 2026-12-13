@@ -12,6 +12,7 @@ const express = require('express');
 const router = express.Router();
 const { pool } = require('../db');
 const WhatsappTemplates = require('../../lib/whatsappTemplates');
+const { calculateStreakReward, toJakartaDateStr } = require('../lib/points');
 
 // Helper memastikan tabel nebeng ada di database PostgreSQL (dieksekusi maksimal 1x per instance)
 let nebengTableChecked = false;
@@ -249,7 +250,7 @@ router.put('/:id/status', async (req, res) => {
 
     try {
         // Verifikasi caller adalah pihak yang terlibat
-        const [existing] = await pool.query('SELECT peminta_wa, pemberi_wa FROM nebeng WHERE id = ?', [id]);
+        const [existing] = await pool.query('SELECT peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, status FROM nebeng WHERE id = ?', [id]);
         if (!existing || existing.length === 0) {
             return res.status(404).json({ success: false, message: 'Data nebeng tidak ditemukan.' });
         }
@@ -260,6 +261,7 @@ router.put('/:id/status', async (req, res) => {
             }
         }
 
+        const wasFinished = (existing[0].status || '').toLowerCase() === 'finished';
         const sql = `
             UPDATE nebeng
             SET status = ?, updated_at = CURRENT_TIMESTAMP
@@ -267,10 +269,36 @@ router.put('/:id/status', async (req, res) => {
             RETURNING id, peminta_nama, peminta_wa, pemberi_nama, pemberi_wa, titik_jemput, jam_berangkat, status, updated_at
         `;
         const [rows] = await pool.query(sql, [status, id]);
+
+        let pointsAwarded = null;
+        if (status === 'finished' && !wasFinished) {
+            const todayStr = toJakartaDateStr();
+            const award = async (wa, nama, roleColPoin, roleColCount) => {
+                const [uRows] = await pool.query(
+                    'SELECT id, streak, last_nebeng_date FROM siswa WHERE no_wa = ? OR nama ILIKE ? LIMIT 1',
+                    [wa, nama]
+                );
+                if (!uRows || uRows.length === 0) return null;
+                const u = uRows[0];
+                const { newStreak, earned } = calculateStreakReward(u.streak, u.last_nebeng_date, todayStr);
+                await pool.query(
+                    `UPDATE siswa SET poin = COALESCE(poin,0) + ?, streak = ?, last_nebeng_date = ?,
+                     ${roleColPoin} = COALESCE(${roleColPoin},0) + ?, ${roleColCount} = COALESCE(${roleColCount},0) + 1
+                     WHERE id = ?`,
+                    [earned, newStreak, todayStr, earned, u.id]
+                );
+                return { earned, streak: newStreak };
+            };
+            const pemintaRes = await award(existing[0].peminta_wa, existing[0].peminta_nama, 'nebeng_poin', 'nebeng_count');
+            const pemberiRes = await award(existing[0].pemberi_wa, existing[0].pemberi_nama, 'beri_nebeng_poin', 'beri_nebeng_count');
+            pointsAwarded = { peminta: pemintaRes, pemberi: pemberiRes };
+        }
+
         res.json({
             success: true,
             message: `Status nebeng berhasil diubah menjadi '${status}'.`,
-            data: rows[0]
+            data: rows[0],
+            pointsAwarded
         });
     } catch (err) {
         console.error('PUT /api/nebeng/:id/status error:', err.message);

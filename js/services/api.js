@@ -194,6 +194,9 @@ const ApiService = {
     },
     async updateBio(userId, bio) {
         return await this._fetch('/friends/bio', { method: 'PUT', body: JSON.stringify({ user_id: userId, bio }) });
+    },
+    async getLeaderboard() {
+        return await this._fetch('/friends/leaderboard');
     }
 };
 
