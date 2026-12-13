@@ -1930,19 +1930,56 @@ body {
 }
 
 .lb-row.lb-top-1 {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border-color: #f59e0b;
+    background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+    border: 1.5px solid #d97706;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+}
+
+.lb-row.lb-top-2 {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1.5px solid #94a3b8;
+    box-shadow: 0 3px 10px rgba(100, 116, 139, 0.14);
+}
+
+.lb-row.lb-top-3 {
+    background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+    border: 1.5px solid #c2410c;
+    box-shadow: 0 3px 10px rgba(194, 65, 12, 0.14);
 }
 
 .lb-rank {
-    width: 30px;
-    text-align: center;
-    font-size: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
     font-weight: 800;
     color: var(--navy);
+    background: var(--cream);
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
 }
+
+.lb-top-1 .lb-rank {
+    background: #f59e0b;
+    color: var(--navy);
+}
+
+.lb-top-2 .lb-rank {
+    background: #cbd5e1;
+    color: var(--navy);
+}
+
+.lb-top-3 .lb-rank {
+    background: #fdba74;
+    color: var(--navy);
+}
+
+.lb-top-1 .lb-points { color: #92400e; }
+.lb-top-2 .lb-points { color: #334155; }
+.lb-top-3 .lb-points { color: #9a3412; }
 
 .lb-info {
     flex: 1;
