@@ -166,7 +166,11 @@ const App = {
 
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.innerHTML = `<span>💬</span><span>${message}</span>`;
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = '💬';
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = String(message ?? '');
+        toast.append(iconSpan, msgSpan);
         container.appendChild(toast);
 
         setTimeout(() => {
@@ -211,6 +215,7 @@ const App = {
                 this.closeDevAddUserModal();
                 this.closeSOSModal();
                 FriendsModule.closeProfile();
+                RidesModule.closeConfirmModal();
                 NotificationsModule.togglePanel(false);
             }
         });

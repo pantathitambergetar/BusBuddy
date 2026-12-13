@@ -4,6 +4,10 @@
 const RidesModule = {
     activeNebeng: null, pendingWaLink: null, finishedWaLink: null,
 
+    _esc(val) {
+        return window.SecurityUtil ? SecurityUtil.escapeHtml(val) : String(val ?? '');
+    },
+
     _isWaitingLocked() {
         const st = (this.activeNebeng && this.activeNebeng.status || '').toLowerCase();
         return !!(this.activeNebeng && (st === 'pending' || st === 'approved') && App.currentUser && App.currentUser.nama === this.activeNebeng.peminta_nama);
@@ -48,25 +52,31 @@ const RidesModule = {
 
                 const cancelLabel = (this.activeNebeng.jenis || 'minta') === 'ajak' ? 'Batalkan Ajakan' : 'Batalkan Permintaan';
                 const cancelBtn = `<button onclick="RidesModule.cancelNebeng(${this.activeNebeng.id})" class="btn btn-secondary" style="width:100%; margin-top:6px; font-size:11px; padding:6px;">${cancelLabel}</button>`;
+                const safeTarget = this._esc(targetNama);
+                const safeTitik = this._esc(this.activeNebeng.titik_jemput);
+                const safeJam = this._esc(this.activeNebeng.jam_berangkat);
+                const safeLink = this._esc(linkWa);
                 nebengHtml = isPeminta ? `<div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#92400e;">⏳ Menunggu Konfirmasi</b>
-                    <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu konfirmasi dari <b>${targetNama}</b> (${this.activeNebeng.titik_jemput} • ${this.activeNebeng.jam_berangkat}).</p>
-                    <a href="${linkWa}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim / Buka WhatsApp</a>
+                    <p style="color:#78350f; font-size:11px; margin:4px 0 8px 0;">Menunggu konfirmasi dari <b>${safeTarget}</b> (${safeTitik} • ${safeJam}).</p>
+                    <a href="${safeLink}" target="_blank" class="btn btn-wa" style="display:block; text-align:center; padding:8px; font-weight:700; border-radius:6px; text-decoration:none;">📲 Kirim / Buka WhatsApp</a>
                     ${cancelBtn}
                 </div>` : `<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#1e3a8a;">📩 Permintaan Nebeng Masuk!</b>
-                    <p style="color:#475569; font-size:11px; margin:4px 0 8px 0;"><b>${targetNama}</b> ingin nebeng jam ${this.activeNebeng.jam_berangkat}.</p>
-                    <a href="/nebeng/${this.activeNebeng.id}" class="btn btn-primary" style="display:block; text-align:center; padding:7px; font-size:11px; text-decoration:none;">👉 Buka Halaman Persetujuan</a>
+                    <p style="color:#475569; font-size:11px; margin:4px 0 8px 0;"><b>${safeTarget}</b> ingin nebeng jam ${safeJam}.</p>
+                    <a href="/nebeng/${parseInt(this.activeNebeng.id, 10) || 0}" class="btn btn-primary" style="display:block; text-align:center; padding:7px; font-size:11px; text-decoration:none;">👉 Buka Halaman Persetujuan</a>
                 </div>`;
             } else if (st === 'approved') {
+                const safeTarget = this._esc(targetNama);
+                const safeJam = this._esc(this.activeNebeng.jam_berangkat);
                 const nearbyBtn = !isPeminta
-                    ? `<button onclick="RidesModule.notifyNearby(${this.activeNebeng.id})" class="btn btn-primary" style="width:100%; margin-bottom:6px; padding:7px; font-weight:700;">📍 Kabari: Sudah di Dekatmu</button>`
+                    ? `<button onclick="RidesModule.notifyNearby(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn btn-primary" style="width:100%; margin-bottom:6px; padding:7px; font-weight:700;">📍 Kabari: Sudah di Dekatmu</button>`
                     : '';
                 nebengHtml = `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; margin-top:8px; font-size:12px;">
                     <b style="color:#15803d;">🚗 Nebeng Sedang Berjalan</b>
-                    <p style="color:#166534; font-size:11px; margin:4px 0 8px 0;">${isPeminta ? `Kamu dapat tebengan dari <b>${targetNama}</b>! Berangkat jam ${this.activeNebeng.jam_berangkat}` : `Memberi tebengan ke <b>${targetNama}</b> (Jam ${this.activeNebeng.jam_berangkat})`}</p>
+                    <p style="color:#166534; font-size:11px; margin:4px 0 8px 0;">${isPeminta ? `Kamu dapat tebengan dari <b>${safeTarget}</b>! Berangkat jam ${safeJam}` : `Memberi tebengan ke <b>${safeTarget}</b> (Jam ${safeJam})`}</p>
                     ${nearbyBtn}
-                    <button onclick="App.finishNebeng(${this.activeNebeng.id})" class="btn" style="background:#f59e0b; color:white; border:none; width:100%; padding:8px; font-weight:700; border-radius:6px; cursor:pointer;">🏁 Akhiri Nebeng / Sudah Sampai</button>
+                    <button onclick="App.finishNebeng(${parseInt(this.activeNebeng.id, 10) || 0})" class="btn" style="background:#f59e0b; color:#182A4A; border:none; width:100%; padding:8px; font-weight:800; border-radius:6px; cursor:pointer;">🏁 Akhiri Nebeng / Sudah Sampai</button>
                 </div>`;
             } else if (st === 'rejected') {
                 nebengHtml = `<div style="background:#fee2e2; border:1px solid #fecaca; border-radius:8px; padding:10px; margin-top:8px; font-size:12px; color:#991b1b;">
@@ -105,11 +115,12 @@ const RidesModule = {
                 else MapView.map.setView([tLat, tLng], 15);
             }
             if (document.querySelector('.main-wrapper.view-list-only') && App.setMobileView) App.setMobileView('split');
+            const safeTargetNama = this._esc(targetNama);
             container.innerHTML = `<div style="background:var(--cream-light); border:1px solid var(--cream-border); border-radius:12px; padding:16px; text-align:center; font-size:12px;">
                 <div style="font-size:26px; margin-bottom:6px;">🔒</div>
-                <b style="color:var(--navy); font-size:13px;">Menunggu Konfirmasi ${targetNama}</b>
-                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. ${targetOnline ? `Lihat pin lokasi <b>${targetNama}</b> di peta.` : `<b>${targetNama}</b> sedang offline (peta diarahkan ke SMAN 5 Surabaya).`}</p>
-                <button onclick="MapView.map && MapView.map.setView([${tLat}, ${tLng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetOnline ? targetNama : 'SMAN 5'}</button>
+                <b style="color:var(--navy); font-size:13px;">Menunggu Konfirmasi ${safeTargetNama}</b>
+                <p style="color:var(--text-secondary); margin:6px 0 10px 0; line-height:1.45;">Ajakan nebeng lain dikunci sementara agar tidak terjadi penumpukan. ${targetOnline ? `Lihat pin lokasi <b>${safeTargetNama}</b> di peta.` : `<b>${safeTargetNama}</b> sedang offline (peta diarahkan ke SMAN 5 Surabaya).`}</p>
+                <button onclick="MapView.map && MapView.map.setView([${Number(tLat) || SEKOLAH_DATA.lat}, ${Number(tLng) || SEKOLAH_DATA.lng}], 16)" class="btn btn-primary" style="width:100%;">📍 Fokus ke Pin ${targetOnline ? safeTargetNama : 'SMAN 5'}</button>
             </div>`;
             return;
         }
@@ -169,30 +180,35 @@ const RidesModule = {
         const focusLat = isOnline ? student.lat : SEKOLAH_DATA.lat;
         const focusLng = isOnline ? student.lng : SEKOLAH_DATA.lng;
         const rel = window.FriendsModule ? FriendsModule.getRelation(student.id) : null;
+        const safeIcon = this._esc(rel && rel.record && rel.record.custom_icon ? rel.record.custom_icon : '🤝');
         const friendIcon = rel && rel.status === 'accepted'
-            ? ` <span class="friend-icon-pill" title="Ikon Pertemanan">${rel.record.custom_icon || '🤝'}</span>` : '';
+            ? ` <span class="friend-icon-pill" title="Ikon Pertemanan">${safeIcon}</span>` : '';
         const bannerHtml = window.FriendsModule ? FriendsModule.renderBannerStrip(student) : '';
+        const safeId = this._esc(student.id);
+        const safeNama = this._esc(student.nama);
 
         return `
-            <div class="student-card" onclick="MapView.map && MapView.map.setView([${focusLat}, ${focusLng}], 16)">
+            <div class="student-card" onclick="MapView.map && MapView.map.setView([${Number(focusLat) || SEKOLAH_DATA.lat}, ${Number(focusLng) || SEKOLAH_DATA.lng}], 16)">
                 ${bannerHtml}
                 <div class="student-header">
-                    <div class="student-name">${student.nama}${friendIcon}</div>
+                    <div class="student-name">${safeNama}${friendIcon}</div>
                     <div class="student-meta-row">
                         ${stBadge}
                         ${jarakBadge}
                     </div>
                 </div>
                 <div class="student-actions" onclick="event.stopPropagation()">
-                    <button class="btn btn-primary" onclick="App.offerRideTo('${student.id}')">🚗 Ajak Berangkat</button>
-                    <button class="btn btn-teal" onclick="App.requestRide('${student.id}')">🙋 Minta Nebeng</button>
+                    <button class="btn btn-primary" onclick="App.offerRideTo('${safeId}')">🚗 Ajak Berangkat</button>
+                    <button class="btn btn-teal" onclick="App.requestRide('${safeId}')">🙋 Minta Nebeng</button>
                 </div>
             </div>
         `;
     },
 
-    // 3. Minta Nebeng / Ajak Berangkat (Simpan di Database status=pending & siapkan link WhatsApp)
-    async requestRide(studentId, isAjak = false) {
+    // 3. Minta Nebeng / Ajak Berangkat -> Buka Modal Konfirmasi (edit jam & titik jemput)
+    pendingDraft: null,
+
+    requestRide(studentId, isAjak = false) {
         if (this._isWaitingLocked()) {
             this._lastCardsHtml = '';
             App.showToast(`⏳ Kamu masih menunggu konfirmasi dari ${this.activeNebeng.pemberi_nama}!`);
@@ -201,62 +217,113 @@ const RidesModule = {
         }
         const student = App.studentsData.find(s => s.id === studentId);
         if (!student) return;
-
         if (App.currentUser && (student.id === App.currentUser.id || student.nisn === App.currentUser.nisn)) {
             App.showToast("⚠️ Anda tidak bisa memilih diri sendiri!");
             return;
         }
-
         if (!student.noWa) {
             App.showToast(`⚠️ ${student.nama} belum mencantumkan nomor WhatsApp.`);
             return;
         }
 
+        const modal = document.getElementById('rideConfirmModal');
+        const body = document.getElementById('rideConfirmBody');
+        if (!modal || !body) return;
+
+        this.pendingDraft = { student, isAjak };
+        const isOnline = (student.status || '').toLowerCase() === 'online';
+        const defaultTitik = (App.currentUser && App.currentUser.area) ? App.currentUser.area : (student.area || 'Kawasan SMAN 5');
+        const offlineNote = isOnline ? '' : `<div class="ride-confirm-warn">⚠️ Teman sedang offline — balasan WhatsApp mungkin lebih lama.</div>`;
+        const title = isAjak ? '🚗 Konfirmasi Ajak Berangkat' : '🙋 Konfirmasi Minta Nebeng';
+
+        body.innerHTML = `
+            <div class="modal-header">
+                <div class="modal-title">${title}</div>
+                <button type="button" class="modal-close" onclick="RidesModule.closeConfirmModal()" aria-label="Tutup dialog">&times;</button>
+            </div>
+            <form class="modal-body" onsubmit="RidesModule.confirmSendRide(event)">
+                <div class="ride-confirm-target">
+                    <b>${this._esc(student.nama)}</b>
+                    <span class="badge-mini ${isOnline ? 'online' : 'offline'}">${isOnline ? 'Online' : 'Offline'}</span>
+                </div>
+                ${offlineNote}
+                <div class="form-group">
+                    <label class="form-label" for="confirmRideJam">Jam Berangkat</label>
+                    <div class="time-preset-row">
+                        <button type="button" class="chip" onclick="document.getElementById('confirmRideJam').value='06:15 WIB'">06:15</button>
+                        <button type="button" class="chip" onclick="document.getElementById('confirmRideJam').value='06:30 WIB'">06:30</button>
+                        <button type="button" class="chip" onclick="document.getElementById('confirmRideJam').value='15:00 WIB'">15:00</button>
+                    </div>
+                    <input type="text" id="confirmRideJam" class="form-input" value="06:30 WIB" maxlength="30" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmRideTitik">Titik Jemput</label>
+                    <input type="text" id="confirmRideTitik" class="form-input" value="${this._esc(defaultTitik)}" maxlength="120" required />
+                </div>
+                <div class="modal-actions-row">
+                    <button type="button" class="btn btn-secondary" onclick="RidesModule.closeConfirmModal()">Batal</button>
+                    <button type="submit" id="btnConfirmSendRide" class="btn btn-primary">Kirim via WhatsApp</button>
+                </div>
+            </form>`;
+        modal.classList.add('active');
+    },
+
+    closeConfirmModal() {
+        const modal = document.getElementById('rideConfirmModal');
+        if (modal) modal.classList.remove('active');
+        this.pendingDraft = null;
+    },
+
+    async confirmSendRide(event) {
+        if (event) event.preventDefault();
+        if (!this.pendingDraft) return;
+        const { student, isAjak } = this.pendingDraft;
+        const jam = (document.getElementById('confirmRideJam').value || '').trim() || '06:30 WIB';
+        const titikJemput = (document.getElementById('confirmRideTitik').value || '').trim() || 'Kawasan SMAN 5';
+        const btn = document.getElementById('btnConfirmSendRide');
+        if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+
         const pemintaNama = App.currentUser ? App.currentUser.nama : 'Teman SMAN 5';
         const pemintaWa = App.currentUser ? (App.currentUser.noWa || '6281234567890') : '6281234567890';
-        const titikJemput = (App.currentUser && App.currentUser.area) ? App.currentUser.area : (student.area || 'Kawasan SMAN 5');
-        const jam = '06:30 WIB';
-
         const jenis = isAjak ? 'ajak' : 'minta';
-        let nebengRecord = null;
+
+        let res = null;
         try {
-            const res = await ApiService.createNebeng({
+            res = await ApiService.createNebeng({
                 peminta_nama: pemintaNama, peminta_wa: pemintaWa,
                 pemberi_nama: student.nama, pemberi_wa: student.noWa,
-                titik_jemput: titikJemput, jam_berangkat: jam, jenis: jenis
+                titik_jemput: titikJemput, jam_berangkat: jam, jenis
             });
-            if (res && res.success && res.data) {
-                nebengRecord = res.data;
-            } else if (res && !res.success && res.data) {
-                this.activeNebeng = res.data;
-                App.showToast(`⏳ ${res.message}`);
-                this.renderFriendsList();
-                return;
-            }
         } catch (e) {
             console.warn('createNebeng API error:', e);
         }
 
-        if (!nebengRecord) {
-            nebengRecord = {
-                id: Date.now().toString().slice(-6),
-                peminta_nama: pemintaNama, peminta_wa: pemintaWa,
-                pemberi_nama: student.nama, pemberi_wa: student.noWa,
-                titik_jemput: titikJemput, jam_berangkat: jam, jenis: jenis, status: 'pending'
-            };
+        if (btn) { btn.disabled = false; btn.textContent = 'Kirim via WhatsApp'; }
+
+        if (!res || !res.success || !res.data) {
+            if (res && res.data) {
+                this.activeNebeng = res.data;
+                this.closeConfirmModal();
+                this.renderFriendsList();
+                App.showToast(`⏳ ${res.message || 'Masih ada permintaan aktif.'}`);
+                return;
+            }
+            App.showToast(`⚠️ ${(res && res.message) || 'Gagal menghubungi server. Coba lagi.'}`);
+            return;
         }
 
+        const nebengRecord = res.data;
         this.activeNebeng = nebengRecord;
+        const text = window.WhatsappTemplates
+            ? (isAjak ? WhatsappTemplates.templateAjakNebeng({ namaB: student.nama, namaA: pemintaNama, jam, titikJemput, id: nebengRecord.id })
+                      : WhatsappTemplates.templateMintaNebeng({ namaB: student.nama, namaA: pemintaNama, jam, titikJemput, id: nebengRecord.id }))
+            : `Halo ${student.nama}, aku ${pemintaNama} mau nebeng jam ${jam} dari ${titikJemput}. https://bus-buddy-steel.vercel.app/nebeng/${nebengRecord.id}`;
 
-        const text = window.WhatsappTemplates 
-            ? (isAjak ? WhatsappTemplates.templateAjakNebeng({ namaB: student.nama, namaA: pemintaNama, jam: jam, titikJemput: titikJemput, id: nebengRecord.id })
-                      : WhatsappTemplates.templateMintaNebeng({ namaB: student.nama, namaA: pemintaNama, jam: jam, titikJemput: titikJemput, id: nebengRecord.id }))
-            : `Halo ${student.nama}, aku ${pemintaNama} mau nebeng sama kamu besok jam ${jam} dari ${titikJemput}. Mau terima? Klik link ini buat jawab ya: https://bus-buddy-steel.vercel.app/nebeng/${nebengRecord.id}`;
-
-        this.pendingWaLink = window.WhatsappTemplates 
-            ? WhatsappTemplates.createWaLink(student.noWa, text) 
+        this.pendingWaLink = window.WhatsappTemplates
+            ? WhatsappTemplates.createWaLink(student.noWa, text)
             : `https://wa.me/${student.noWa}?text=${encodeURIComponent(text)}`;
 
+        this.closeConfirmModal();
         try { window.open(this.pendingWaLink, '_blank'); } catch {}
         this.renderFriendsList();
         App.showToast(`📱 Menunggu konfirmasi dari ${student.nama}...`);
@@ -332,11 +399,12 @@ const RidesModule = {
 
         let html = `<div style="font-size:11px; font-weight:700; color:#92400e; background:#fef3c7; padding:4px 8px; border-radius:6px; margin-bottom:6px;">🎯 Rekomendasi Terdekat</div>`;
         candidates.forEach((s, i) => {
+            const safeId = this._esc(s.id);
             html += `<div style="background:white; border:1px solid #fde68a; border-left:3px solid #f59e0b; border-radius:6px; padding:6px 8px; margin-bottom:6px; font-size:11px;">
-                <div style="display:flex; justify-content:space-between;"><b>#${i+1} ${s.nama}</b><span style="color:#92400e; font-weight:700;">📍 ${s._dist.toFixed(1)} km</span></div>
+                <div style="display:flex; justify-content:space-between;"><b>#${i+1} ${this._esc(s.nama)}</b><span style="color:#92400e; font-weight:700;">📍 ${s._dist.toFixed(1)} km</span></div>
                 <div style="margin-top:4px; display:flex; gap:4px;">
-                    <button class="btn btn-primary" style="font-size:10px; padding:3px 6px;" onclick="App.offerRideTo('${s.id}')">🚗 Ajak</button>
-                    <button class="btn btn-primary" style="background:#0284c7;" onclick="App.requestRide('${s.id}')">🙋 Minta Nebeng</button>
+                    <button class="btn btn-primary" style="font-size:10px; padding:4px 8px; min-height:28px;" onclick="App.offerRideTo('${safeId}')">🚗 Ajak</button>
+                    <button class="btn btn-teal" style="font-size:10px; padding:4px 8px; min-height:28px;" onclick="App.requestRide('${safeId}')">🙋 Minta Nebeng</button>
                 </div>
             </div>`;
         });

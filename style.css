@@ -2009,3 +2009,52 @@ body {
     font-weight: 600;
     color: var(--text-muted);
 }
+
+/* ==============================================================================
+   14. MODAL KONFIRMASI MINTA / AJAK NEBENG
+   ============================================================================== */
+.ride-confirm-target {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream);
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--navy);
+}
+
+.badge-mini {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+}
+
+.badge-mini.online {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.badge-mini.offline {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.ride-confirm-warn {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.time-preset-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}

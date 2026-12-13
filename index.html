@@ -15,7 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
     <!-- Stylesheet Utama BusBuddy -->
-    <link rel="stylesheet" href="style.css?v=2.5" />
+    <link rel="stylesheet" href="style.css?v=2.6" />
 </head>
 <body>
 
@@ -478,6 +478,11 @@
         </div>
     </div>
 
+    <!-- MODAL KONFIRMASI MINTA / AJAK NEBENG -->
+    <div class="modal-overlay" id="rideConfirmModal" role="dialog" aria-modal="true" aria-label="Konfirmasi Nebeng" onclick="if (event.target === this) RidesModule.closeConfirmModal()">
+        <div class="modal-content" id="rideConfirmBody"></div>
+    </div>
+
     <!-- MODAL PROFIL & PERTEMANAN (ALA GAME ONLINE) -->
     <div class="modal-overlay" id="friendProfileModal" role="dialog" aria-modal="true" aria-label="Profil Teman" onclick="if (event.target === this) FriendsModule.closeProfile()">
         <div class="modal-content modal-profile" id="friendProfileBody"></div>
@@ -506,20 +511,20 @@
          5. MODUL JAVASCRIPT PER FITUR
          ============================================================================== -->
     <script src="js/config/constants.js"></script>
-    <script src="js/security/security.js"></script>
+    <script src="js/security/security.js?v=2.1"></script>
     <script src="js/services/storage.js"></script>
     <script src="js/services/api.js"></script>
     <script src="js/map/map-view.js"></script>
     <script src="js/navigation/navigation.js"></script>
     <script src="lib/whatsappTemplates.js?v=2.2"></script>
     <script src="js/auth/auth.js"></script>
-    <script src="js/friends/friends.js?v=1.1"></script>
-    <script src="js/rides/rides.js?v=2.6"></script>
+    <script src="js/friends/friends.js?v=1.2"></script>
+    <script src="js/rides/rides.js?v=2.7"></script>
     <script src="js/admin/admin.js"></script>
     <script src="js/dashboard/dashboard.js"></script>
     <script src="js/emergency/sos.js"></script>
-    <script src="js/notifications/notifications.js?v=2.4"></script>
-    <script src="js/main/app.js?v=2.7"></script>
+    <script src="js/notifications/notifications.js?v=2.5"></script>
+    <script src="js/main/app.js?v=2.8"></script>
 
 </body>
 </html>

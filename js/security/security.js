@@ -14,6 +14,13 @@ const SecurityUtil = {
             .trim();
     },
 
+    // 1b. Escape HTML saat merender data user ke innerHTML/atribut (anti-XSS)
+    escapeHtml(val) {
+        return String(val ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    },
+
     // 2. Deteksi Pola Serangan SQL Injection Umum
     detectSqlInjection(input) {
         if (typeof input !== 'string') return false;
@@ -63,4 +70,7 @@ function generatePasswordFromID(idNumber) {
 if (typeof window !== 'undefined') {
     window.SecurityUtil = SecurityUtil;
     window.generatePasswordFromID = generatePasswordFromID;
+}
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { SecurityUtil, generatePasswordFromID };
 }

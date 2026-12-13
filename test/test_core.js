@@ -139,4 +139,11 @@ assert.deepStrictEqual(calculateStreakReward(9, '2026-12-04', '2026-12-07'), { n
 assert.deepStrictEqual(calculateStreakReward(9, '2026-12-07', '2026-12-09'), { newStreak: 1, earned: 10 }, 'Senin -> Rabu (bolos Selasa) bonus streak harus kembali ke dasar (10 poin)');
 console.log('✅ 16. Kalkulator Poin & Weekday Streak: PASS');
 
-console.log('\n🎉 SEMUA 16 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 17. Uji Escape HTML (anti-XSS) & Hapus Fake Fallback ID di rides.js
+const { SecurityUtil } = require('../js/security/security');
+assert.strictEqual(SecurityUtil.escapeHtml('</textarea><script>"\'&'), '&lt;/textarea&gt;&lt;script&gt;&quot;&#39;&amp;', 'escapeHtml harus meng-escape karakter berbahaya');
+assert.ok(!ridesSrc.includes('Date.now().toString().slice(-6)'), 'rides.js tidak boleh membuat fake fallback ID saat API gagal');
+assert.ok(ridesSrc.includes('confirmSendRide') && ridesSrc.includes('rideConfirmModal'), 'rides.js harus memiliki modal konfirmasi sebelum mengirim nebeng');
+console.log('✅ 17. Anti-XSS escapeHtml & Modal Konfirmasi Nebeng: PASS');
+
+console.log('\n🎉 SEMUA 17 PENGUJIAN INTI BERHASIL! (ALL PASS)');

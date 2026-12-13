@@ -162,21 +162,25 @@ const NotificationsModule = {
             return;
         }
 
+        const esc = v => (window.SecurityUtil ? SecurityUtil.escapeHtml(v) : String(v ?? ''));
         listEl.innerHTML = this.items.map(item => {
             const isUnread = !readSet.has(item.key);
             const tag = item.href ? 'a' : 'div';
-            const hrefAttr = item.href ? `href="${item.href}"` : '';
-            const actions = item.friendId ? `<div class="notif-friend-actions" onclick="event.stopPropagation()">
-                <button type="button" class="btn btn-teal notif-mini-btn" onclick="FriendsModule.respond(${item.friendId}, 'accepted')">Terima</button>
-                <button type="button" class="btn btn-secondary notif-mini-btn" onclick="FriendsModule.respond(${item.friendId}, 'rejected')">Tolak</button>
+            const safeHref = item.href && /^\/[a-zA-Z0-9/_-]*$/.test(item.href) ? esc(item.href) : '';
+            const hrefAttr = safeHref ? `href="${safeHref}"` : '';
+            const safeKey = esc(item.key);
+            const safeFid = parseInt(item.friendId, 10) || 0;
+            const actions = safeFid ? `<div class="notif-friend-actions" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-teal notif-mini-btn" onclick="FriendsModule.respond(${safeFid}, 'accepted')">Terima</button>
+                <button type="button" class="btn btn-secondary notif-mini-btn" onclick="FriendsModule.respond(${safeFid}, 'rejected')">Tolak</button>
             </div>` : '';
-            return `<${tag} ${hrefAttr} class="notif-item tone-${item.tone} ${isUnread ? 'unread' : ''}" onclick="NotificationsModule.markOneRead('${item.key}')">
-                <span class="notif-item-icon">${item.icon}</span>
+            return `<${tag} ${hrefAttr} class="notif-item tone-${esc(item.tone)} ${isUnread ? 'unread' : ''}" onclick="NotificationsModule.markOneRead('${safeKey}')">
+                <span class="notif-item-icon">${esc(item.icon)}</span>
                 <div class="notif-item-body">
-                    <div class="notif-item-title">${item.title}</div>
-                    <div class="notif-item-desc">${item.desc}</div>
+                    <div class="notif-item-title">${esc(item.title)}</div>
+                    <div class="notif-item-desc">${esc(item.desc)}</div>
                     ${actions}
-                    ${item.time ? `<div class="notif-item-time">${item.time}</div>` : ''}
+                    ${item.time ? `<div class="notif-item-time">${esc(item.time)}</div>` : ''}
                 </div>
             </${tag}>`;
         }).join('');

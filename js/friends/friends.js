@@ -38,13 +38,17 @@ const FriendsModule = {
         return { status: rec.status, isRequester: rec.requester_id === myId, record: rec };
     },
 
+    _esc(val) {
+        return window.SecurityUtil ? SecurityUtil.escapeHtml(val) : String(val ?? '');
+    },
+
     renderBannerStrip(student) {
         const meta = this.getBannerMeta(student.poin);
         const rel = this.getRelation(student.id);
         const rightTag = rel && rel.status === 'accepted'
             ? `<span class="banner-friend-tag">Teman</span>`
             : `<span class="banner-profile-hint">Lihat Profil</span>`;
-        return `<div class="student-banner ${meta.cls}" onclick="event.stopPropagation(); FriendsModule.openProfile('${student.id}')" title="Klik untuk lihat profil & tambah teman">
+        return `<div class="student-banner ${meta.cls}" onclick="event.stopPropagation(); FriendsModule.openProfile('${this._esc(student.id)}')" title="Klik untuk lihat profil & tambah teman">
             <span class="banner-tier-label">${meta.title}</span>
             ${rightTag}
         </div>`;
@@ -69,30 +73,38 @@ const FriendsModule = {
         const rel = isSelf ? null : this.getRelation(student.id);
         const initial = (student.nama || 'S').trim().charAt(0).toUpperCase();
 
+        const safeId = this._esc(student.id);
+        const safeNama = this._esc(student.nama);
+        const safeKelas = this._esc(student.kelas || 'Siswa SMAN 5');
+        const safeInitial = this._esc(initial);
+        const safeBio = this._esc(student.bio || '');
+        const safeIcon = this._esc(rel && rel.record && rel.record.custom_icon ? rel.record.custom_icon : '🤝');
+
         let actionHtml = '';
         if (isSelf) {
             actionHtml = `
                 <div class="profile-section-label">Deskripsi Profil Kamu</div>
-                <textarea id="profileBioInput" class="form-input profile-bio-input" maxlength="200" placeholder="Tulis deskripsi singkat tentang rute atau jadwalmu...">${student.bio || ''}</textarea>
+                <textarea id="profileBioInput" class="form-input profile-bio-input" maxlength="200" placeholder="Tulis deskripsi singkat tentang rute atau jadwalmu...">${safeBio}</textarea>
                 <button type="button" class="btn btn-primary btn-block" onclick="FriendsModule.saveBio()">Simpan Deskripsi</button>`;
         } else {
-            const bioText = student.bio ? student.bio : 'Belum ada deskripsi profil.';
+            const bioText = safeBio ? safeBio : 'Belum ada deskripsi profil.';
             let friendCtrl = '';
+            const recId = rel && rel.record ? (parseInt(rel.record.id, 10) || 0) : 0;
             if (!rel || rel.status === 'rejected') {
-                friendCtrl = `<button type="button" class="btn btn-primary btn-block" onclick="FriendsModule.sendRequest('${student.id}')">+ Tambah Teman</button>`;
+                friendCtrl = `<button type="button" class="btn btn-primary btn-block" onclick="FriendsModule.sendRequest('${safeId}')">+ Tambah Teman</button>`;
             } else if (rel.status === 'pending' && rel.isRequester) {
                 friendCtrl = `<div class="profile-status-pill">⏳ Menunggu konfirmasi pertemanan</div>`;
             } else if (rel.status === 'pending' && !rel.isRequester) {
                 friendCtrl = `<div class="profile-btn-row">
-                    <button type="button" class="btn btn-teal" onclick="FriendsModule.respond(${rel.record.id}, 'accepted')">✅ Terima Teman</button>
-                    <button type="button" class="btn btn-secondary" onclick="FriendsModule.respond(${rel.record.id}, 'rejected')">Tolak</button>
+                    <button type="button" class="btn btn-teal" onclick="FriendsModule.respond(${recId}, 'accepted')">✅ Terima Teman</button>
+                    <button type="button" class="btn btn-secondary" onclick="FriendsModule.respond(${recId}, 'rejected')">Tolak</button>
                 </div>`;
             } else if (rel.status === 'accepted') {
                 const iconButtons = this.ICONS.map(ic =>
-                    `<button type="button" class="icon-pick-btn ${rel.record.custom_icon === ic ? 'active' : ''}" onclick="FriendsModule.setIcon(${rel.record.id}, '${ic}')">${ic}</button>`
+                    `<button type="button" class="icon-pick-btn ${rel.record.custom_icon === ic ? 'active' : ''}" onclick="FriendsModule.setIcon(${recId}, '${this._esc(ic)}')">${this._esc(ic)}</button>`
                 ).join('');
                 friendCtrl = `
-                    <div class="profile-section-label">Ikon Pertemanan Bersama (${rel.record.custom_icon || '🤝'})</div>
+                    <div class="profile-section-label">Ikon Pertemanan Bersama (${safeIcon})</div>
                     <div class="icon-picker-grid">${iconButtons}</div>`;
             }
             actionHtml = `
@@ -104,9 +116,9 @@ const FriendsModule = {
         body.innerHTML = `
             <div class="profile-hero ${meta.cls}">
                 <button type="button" class="profile-close-x" onclick="FriendsModule.closeProfile()" aria-label="Tutup">&times;</button>
-                <div class="profile-avatar">${initial}</div>
-                <div class="profile-hero-name">${student.nama} ${rel && rel.status === 'accepted' ? `<span class="friend-icon-pill">${rel.record.custom_icon || '🤝'}</span>` : ''}</div>
-                <div class="profile-hero-sub">${student.kelas || 'Siswa SMAN 5'} • ${meta.title}</div>
+                <div class="profile-avatar">${safeInitial}</div>
+                <div class="profile-hero-name">${safeNama} ${rel && rel.status === 'accepted' ? `<span class="friend-icon-pill">${safeIcon}</span>` : ''}</div>
+                <div class="profile-hero-sub">${safeKelas} • ${meta.title}</div>
                 <div class="profile-stats-row">
                     <span class="profile-stat-chip">⭐ ${poin} Poin</span>
                     <span class="profile-stat-chip">🔥 ${streak} Streak</span>
@@ -202,13 +214,13 @@ const FriendsModule = {
                 const count = isPemberi ? (s.beri_nebeng_count || 0) : (s.nebeng_count || 0);
                 const meta = this.getBannerMeta(s.poin || 0);
                 const rankBadge = medals[i] || `#${i + 1}`;
-                return `<div class="lb-row ${i < 3 ? `lb-top-${i + 1}` : ''}" onclick="FriendsModule.openProfile('${s.id}')">
+                return `<div class="lb-row ${i < 3 ? `lb-top-${i + 1}` : ''}" onclick="FriendsModule.openProfile('${this._esc(s.id)}')">
                     <div class="lb-rank">${rankBadge}</div>
                     <div class="lb-info">
-                        <div class="lb-name">${s.nama}</div>
-                        <div class="lb-sub">${s.kelas || 'SMAN 5'} • ${meta.title} • ${count}x • 🔥 ${s.streak || 0}</div>
+                        <div class="lb-name">${this._esc(s.nama)}</div>
+                        <div class="lb-sub">${this._esc(s.kelas || 'SMAN 5')} • ${meta.title} • ${parseInt(count, 10) || 0}x • 🔥 ${parseInt(s.streak, 10) || 0}</div>
                     </div>
-                    <div class="lb-points">${poin}<span>poin</span></div>
+                    <div class="lb-points">${parseInt(poin, 10) || 0}<span>poin</span></div>
                 </div>`;
             }).join('');
 
