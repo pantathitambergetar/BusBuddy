@@ -106,6 +106,7 @@ const App = {
     // 2. Render Seluruh Komponen Layar
     renderAll() {
         this.renderFriendsList();
+        if (RidesModule.renderAllUsersList) RidesModule.renderAllUsersList();
         this.renderTransportList();
         this.renderGuruDashboard();
         this.renderDeveloperTools();

@@ -298,6 +298,13 @@
                     </svg>
                     <span>Transport Umum</span>
                 </button>
+                <button class="tab-btn" data-tab="tabDaftarTeman">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                        <circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>
+                    </svg>
+                    <span>Daftar Teman</span>
+                </button>
                 <button class="tab-btn" data-tab="tabLeaderboard">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M5 4h2v3a3 3 0 0 1-2-3z"/><path d="M17 4h2a3 3 0 0 1-2 3V4z"/>
@@ -352,7 +359,15 @@
                 <div class="cards-list" id="transportContainer"></div>
             </section>
 
-            <!-- KONTEN TAB 3: LEADERBOARD NEBENG & MEMBERI NEBENG -->
+            <!-- KONTEN TAB 3: DAFTAR SELURUH TEMAN TERDAFTAR -->
+            <section class="tab-content" id="tabDaftarTeman">
+                <div class="form-group" style="margin-bottom:10px;">
+                    <input type="text" id="allUsersSearch" class="form-input" placeholder="Cari nama atau kelas teman..." oninput="RidesModule.renderAllUsersList()" />
+                </div>
+                <div class="cards-list" id="allUsersContainer"></div>
+            </section>
+
+            <!-- KONTEN TAB 4: LEADERBOARD NEBENG & DRIVER -->
             <section class="tab-content" id="tabLeaderboard">
                 <div id="leaderboardContainer"></div>
             </section>
@@ -518,12 +533,12 @@
     <script src="lib/whatsappTemplates.js?v=2.2"></script>
     <script src="js/auth/auth.js"></script>
     <script src="js/friends/friends.js?v=1.5"></script>
-    <script src="js/rides/rides.js?v=2.8"></script>
+    <script src="js/rides/rides.js?v=2.9"></script>
     <script src="js/admin/admin.js?v=2.0"></script>
     <script src="js/dashboard/dashboard.js"></script>
     <script src="js/emergency/sos.js"></script>
     <script src="js/notifications/notifications.js?v=2.5"></script>
-    <script src="js/main/app.js?v=2.8"></script>
+    <script src="js/main/app.js?v=2.9"></script>
 
 </body>
 </html>

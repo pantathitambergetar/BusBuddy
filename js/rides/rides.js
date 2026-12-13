@@ -127,9 +127,11 @@ const RidesModule = {
         if (filterBox) filterBox.style.display = '';
         if (recBox) recBox.style.display = '';
 
+        const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
         const allOthers = App.studentsData.filter(s => {
             if (currentId && s.id === currentId) return false;
             if (currentNisn && s.nisn === currentNisn) return false;
+            if (isMobile && (s.status || '').toLowerCase() !== 'online') return false;
             if (App.filterJarakKm !== null && NavigationModule.userCoords) {
                 if ((s.status || '').toLowerCase() !== 'online') return false;
                 const dist = NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], s.lat, s.lng);
@@ -153,7 +155,8 @@ const RidesModule = {
 
         if (allOthers.length === 0) {
             this._lastCardsHtml = '';
-            container.innerHTML = `<div class="empty-state-box"><b>Tidak ada teman di radius ini</b></div>`;
+            const msg = isMobile ? 'Belum ada teman online saat ini' : 'Tidak ada teman di radius ini';
+            container.innerHTML = `<div class="empty-state-box"><b>${msg}</b></div>`;
             return;
         }
 
@@ -162,6 +165,27 @@ const RidesModule = {
             this._lastCardsHtml = nextHtml;
             container.innerHTML = nextHtml;
         }
+    },
+
+    renderAllUsersList() {
+        const container = document.getElementById('allUsersContainer');
+        if (!container) return;
+        const currentId = App.currentUser ? App.currentUser.id : null;
+        const currentNisn = App.currentUser ? App.currentUser.nisn : null;
+        const q = (document.getElementById('allUsersSearch')?.value || '').trim().toLowerCase();
+
+        const list = App.studentsData.filter(s => {
+            if (currentId && s.id === currentId) return false;
+            if (currentNisn && s.nisn === currentNisn) return false;
+            if (q && !(s.nama || '').toLowerCase().includes(q) && !(s.kelas || '').toLowerCase().includes(q)) return false;
+            return true;
+        });
+
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state-box"><b>Tidak ada teman yang cocok</b></div>`;
+            return;
+        }
+        container.innerHTML = list.map(s => this.buildCard(s)).join('');
     },
 
     buildCard(student) {
