@@ -469,6 +469,7 @@ body {
 
 .nav-tabs {
     display: flex;
+    flex-wrap: wrap;
     background: var(--navy);
     padding: 6px 8px;
     gap: 4px;
@@ -477,9 +478,10 @@ body {
 }
 
 .tab-btn {
-    flex: 1;
-    padding: 8px 10px;
-    min-height: 38px;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding: 7px 10px;
+    min-height: 36px;
     border: 1px solid transparent;
     background: transparent;
     font-size: 12px;
@@ -1527,25 +1529,17 @@ body {
     }
 
     .nav-tabs {
-        overflow-x: auto;
-        overflow-y: hidden;
-        white-space: nowrap;
-        flex-wrap: nowrap;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex-wrap: wrap;
         padding: 4px 8px;
         gap: 4px;
     }
 
-    .nav-tabs::-webkit-scrollbar {
-        display: none;
-    }
-
     .tab-btn {
-        flex: 0 0 auto;
-        min-width: max-content;
-        padding: 7px 12px;
-        font-size: 12px;
+        flex: 1 1 auto;
+        white-space: nowrap;
+        padding: 6px 10px;
+        min-height: 34px;
+        font-size: 11px;
     }
 
     .floating-controls {
