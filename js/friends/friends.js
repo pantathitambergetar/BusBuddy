@@ -226,9 +226,9 @@ const FriendsModule = {
         container.innerHTML = `
             <div class="lb-switch" role="tablist">
                 <button type="button" class="lb-tab ${!isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('peminta')">Top Nebeng</button>
-                <button type="button" class="lb-tab ${isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('pemberi')">Top Memberi</button>
+                <button type="button" class="lb-tab ${isPemberi ? 'active' : ''}" onclick="FriendsModule.switchLeaderboard('pemberi')">Top Driver</button>
             </div>
-            <div class="lb-hint">${isPemberi ? 'Peringkat siswa paling sering memberi tebengan' : 'Peringkat siswa paling rajin nebeng bareng'} (Sabtu/Minggu tidak memutus streak).</div>
+            <div class="lb-hint">${isPemberi ? 'Peringkat siswa paling sering menjadi driver tebengan' : 'Peringkat siswa paling rajin nebeng bareng'} (Sabtu/Minggu tidak memutus streak).</div>
             <div class="cards-list">${listHtml}</div>`;
     }
 };

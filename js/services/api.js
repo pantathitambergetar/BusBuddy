@@ -197,6 +197,12 @@ const ApiService = {
     },
     async getLeaderboard() {
         return await this._fetch('/friends/leaderboard');
+    },
+    async awardPoints(studentId, kategori, jumlah) {
+        return await this._fetch('/friends/award-points', {
+            method: 'POST',
+            body: JSON.stringify({ student_id: studentId, kategori, jumlah })
+        });
     }
 };
 

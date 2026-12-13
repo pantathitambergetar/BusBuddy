@@ -171,4 +171,35 @@ router.get('/leaderboard', async (req, res) => {
     }
 });
 
+// POST /api/friends/award-points — Developer memberi/mengurangi poin siswa secara manual
+router.post('/award-points', async (req, res) => {
+    const adminKey = req.headers['x-admin-key'] || req.headers['authorization'];
+    const expected = process.env.DEV_PASSWORD || 'smaladev2026';
+    if (adminKey !== expected && adminKey !== `Bearer ${expected}` && req.headers['x-admin-role'] !== 'developer') {
+        return res.status(403).json({ success: false, message: 'Akses ditolak: Khusus Developer.' });
+    }
+
+    await ensureFriendsSchema();
+    const { student_id, kategori, jumlah } = req.body || {};
+    const delta = parseInt(jumlah, 10);
+    if (!student_id || !delta || Math.abs(delta) > 10000) {
+        return res.status(400).json({ success: false, message: 'student_id dan jumlah poin (non-nol, maks 10000) wajib valid.' });
+    }
+
+    const extraCol = kategori === 'nebeng' ? 'nebeng_poin' : (kategori === 'driver' ? 'beri_nebeng_poin' : null);
+    try {
+        const sql = extraCol
+            ? `UPDATE siswa SET poin = GREATEST(0, COALESCE(poin,0) + ?), ${extraCol} = GREATEST(0, COALESCE(${extraCol},0) + ?) WHERE id = ? OR nisn = ? RETURNING id, nama, poin, nebeng_poin, beri_nebeng_poin`
+            : `UPDATE siswa SET poin = GREATEST(0, COALESCE(poin,0) + ?) WHERE id = ? OR nisn = ? RETURNING id, nama, poin, nebeng_poin, beri_nebeng_poin`;
+        const params = extraCol ? [delta, delta, student_id, student_id] : [delta, student_id, student_id];
+        const [rows] = await pool.query(sql, params);
+        if (!rows || rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Siswa tidak ditemukan.' });
+        }
+        res.json({ success: true, data: rows[0] });
+    } catch (err) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 module.exports = router;

@@ -5,6 +5,10 @@
  */
 
 const AdminModule = {
+    _esc(val) {
+        return window.SecurityUtil ? SecurityUtil.escapeHtml(val) : String(val ?? '');
+    },
+
     // 1. Render Tampilan Panel Developer
     renderDeveloperTools() {
         const container = document.getElementById('developerContainer');
@@ -13,95 +17,157 @@ const AdminModule = {
         const totalSiswa = App.studentsData.length;
         const totalGuru = App.teachersData.length;
         const dbBadge = ApiService.isOnline
-            ? '<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; font-weight:700; font-size:10px;">🟢 PostgreSQL Aktif</span>'
-            : '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:4px; font-weight:700; font-size:10px;">🟡 PostgreSQL Offline</span>';
+            ? '<span class="badge-status badge-status-online"><span class="badge-status-dot"></span>PostgreSQL Aktif</span>'
+            : '<span class="badge-status badge-status-offline"><span class="badge-status-dot"></span>PostgreSQL Offline</span>';
+
+        const studentOptions = App.studentsData.map(s =>
+            `<option value="${this._esc(s.id)}">${this._esc(s.nama)} (${this._esc(s.kelas)} • ${parseInt(s.poin, 10) || 0} Poin)</option>`
+        ).join('');
 
         container.innerHTML = `
-            <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:12px; margin-bottom:14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <b style="color:#6d28d9; font-size:13px;">💻 Panel Administrator & Developer</b>
+            <div class="dev-hero">
+                <div class="dev-hero-top">
+                    <b>Panel Administrator &amp; Developer</b>
                     ${dbBadge}
                 </div>
-                <p style="font-size:11px; color:#64748b; margin-top:4px;">
-                    Kontrol penuh basis data PostgreSQL BusBuddy.
-                </p>
-                <div style="display:flex; gap:10px; margin-top:8px; font-size:11px; font-weight:600;">
-                    <span style="background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:4px;">Total Siswa: ${totalSiswa}</span>
-                    <span style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:4px;">Total Guru: ${totalGuru}</span>
+                <p>Kontrol basis data PostgreSQL, akun pengguna, dan poin BusBuddy.</p>
+                <div class="dev-stat-row">
+                    <span class="dev-stat-pill">Siswa: ${totalSiswa}</span>
+                    <span class="dev-stat-pill">Guru: ${totalGuru}</span>
                 </div>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-                <button onclick="App.openDevAddUserModal()" class="btn btn-primary" style="background:#8b5cf6; font-size:11px;">
-                    ➕ Tambah User Baru
+            <div class="dev-actions-bar">
+                <button type="button" onclick="App.openDevAddUserModal()" class="btn btn-primary btn-block">
+                    + Tambah User Baru
                 </button>
             </div>
 
-            <div style="font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;">DAFTAR PENGGUNA TERDAFTAR:</div>
-            <div style="max-height:280px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; background:white;">
-                <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+            <form class="dev-points-card" onsubmit="AdminModule.submitManualPoints(event)">
+                <div class="dev-section-title">Beri Poin Manual ke Siswa</div>
+                <div class="form-group">
+                    <label class="form-label" for="devPointStudent">Pilih Siswa</label>
+                    <select id="devPointStudent" class="form-select" required>
+                        ${studentOptions || '<option value="">Belum ada siswa</option>'}
+                    </select>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="devPointKategori">Kategori Poin</label>
+                        <select id="devPointKategori" class="form-select">
+                            <option value="umum">Umum (Banner)</option>
+                            <option value="nebeng">Top Nebeng</option>
+                            <option value="driver">Top Driver</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="devPointAmount">Jumlah Poin</label>
+                        <input type="number" id="devPointAmount" class="form-input" value="10" min="-10000" max="10000" required />
+                    </div>
+                </div>
+                <div class="time-preset-row">
+                    <button type="button" class="chip" onclick="document.getElementById('devPointAmount').value=10">+10</button>
+                    <button type="button" class="chip" onclick="document.getElementById('devPointAmount').value=50">+50</button>
+                    <button type="button" class="chip" onclick="document.getElementById('devPointAmount').value=100">+100</button>
+                    <button type="button" class="chip" onclick="document.getElementById('devPointAmount').value=-10">-10</button>
+                </div>
+                <button type="submit" id="btnDevAwardPoints" class="btn btn-teal btn-block" ${totalSiswa ? '' : 'disabled'}>
+                    Simpan &amp; Kirim Poin
+                </button>
+            </form>
+
+            <div class="dev-section-title">Daftar Pengguna Terdaftar</div>
+            <div class="dev-table-wrap">
+                <table class="dev-table">
                     <thead>
-                        <tr style="background:#f1f5f9; border-bottom:1px solid #e2e8f0; color:#475569;">
-                            <th style="padding:6px 8px;">Peran</th>
-                            <th style="padding:6px 8px;">Nama</th>
-                            <th style="padding:6px 8px;">NISN / NIP</th>
-                            <th style="padding:6px 8px; text-align:center;">Aksi</th>
+                        <tr>
+                            <th>Peran</th>
+                            <th>Nama</th>
+                            <th>NISN / NIP</th>
+                            <th style="text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Akun Developer (Pengguna Aktif) -->
-                        <tr style="background:#faf5ff; border-bottom:1px solid #ede9fe;">
-                            <td style="padding:6px 8px;"><span style="background:#8b5cf6; color:white; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700;">DEVELOPER</span></td>
-                            <td style="padding:6px 8px;"><b>${AKUN_DEVELOPER.nama}</b> <span style="background:#dcfce7; color:#15803d; font-size:9px; padding:1px 5px; border-radius:4px; font-weight:700;">🟢 Aktif</span><br><span style="color:#64748b;">${AKUN_DEVELOPER.jabatan}</span></td>
-                            <td style="padding:6px 8px; font-family:monospace; color:#6d28d9; font-weight:700;">${AKUN_DEVELOPER.username}</td>
-                            <td style="padding:6px 8px; text-align:center; color:#64748b; font-size:10px;"><i>Akun Sistem</i></td>
+                        <tr class="dev-row-system">
+                            <td><span class="dev-role-pill role-dev">DEV</span></td>
+                            <td>
+                                <b>${this._esc(AKUN_DEVELOPER.nama)}</b><br>
+                                <span class="dev-sub">${this._esc(AKUN_DEVELOPER.jabatan)}</span>
+                            </td>
+                            <td class="dev-mono">${this._esc(AKUN_DEVELOPER.username)}</td>
+                            <td class="dev-sub" style="text-align:center;">Sistem</td>
                         </tr>
                         ${App.studentsData.map(s => {
-                            const isMe = App.currentUser && (s.id === App.currentUser.id || s.nisn === App.currentUser.nisn);
                             const isOnline = (s.status || '').toLowerCase() === 'online';
-                            const stTag = isOnline ? '<span style="background:#dcfce7; color:#15803d; font-size:9px; padding:1px 5px; border-radius:4px; font-weight:700;">🟢 Online</span>' : '<span style="background:#f1f5f9; color:#64748b; font-size:9px; padding:1px 5px; border-radius:4px; font-weight:700;">⚪ Offline</span>';
+                            const safeId = this._esc(s.id);
+                            const safeNama = this._esc(s.nama);
                             return `
-                            <tr style="border-bottom:1px solid #f1f5f9; ${isMe ? 'background:#f0fdf4;' : ''}">
-                                <td style="padding:6px 8px;"><span style="background:#e0f2fe; color:#0369a1; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700;">SISWA</span></td>
-                                <td style="padding:6px 8px;">
-                                    <b>${s.nama}</b> ${isMe ? '<span style="background:#dcfce7; color:#15803d; font-size:9px; padding:1px 5px; border-radius:4px; font-weight:700;">🟢 Anda</span>' : stTag}<br>
-                                    <span style="color:#64748b;">${s.kelas}</span>
+                            <tr>
+                                <td><span class="dev-role-pill role-siswa">SISWA</span></td>
+                                <td>
+                                    <b>${safeNama}</b>
+                                    <span class="dev-dot ${isOnline ? 'online' : ''}" title="${isOnline ? 'Online' : 'Offline'}"></span><br>
+                                    <span class="dev-sub">${this._esc(s.kelas)} • ${parseInt(s.poin, 10) || 0} Poin</span>
                                 </td>
-                                <td style="padding:6px 8px; font-family:monospace;">${s.nisn}</td>
-                                <td style="padding:6px 8px; text-align:center;">
-                                    <button onclick="App.devDeleteUser('siswa', '${s.id}', '${s.nama}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; padding:3px 6px; border-radius:4px; font-size:10px; cursor:pointer;" title="Hapus User">
-                                        🗑️ Hapus
+                                <td class="dev-mono">${this._esc(s.nisn)}</td>
+                                <td style="text-align:center;">
+                                    <button type="button" class="dev-delete-btn" onclick="App.devDeleteUser('siswa', '${safeId}', '${safeNama}')" title="Hapus User">
+                                        Hapus
                                     </button>
                                 </td>
-                            </tr>
-                            `;
+                            </tr>`;
                         }).join('')}
                         ${App.teachersData.map(g => {
-                            const isMe = App.currentUser && (g.id === App.currentUser.id || g.nip === App.currentUser.nip);
+                            const safeId = this._esc(g.id);
+                            const safeNama = this._esc(g.nama);
                             return `
-                            <tr style="border-bottom:1px solid #f1f5f9; ${isMe ? 'background:#f0fdf4;' : ''}">
-                                <td style="padding:6px 8px;"><span style="background:#fef3c7; color:#b45309; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700;">GURU</span></td>
-                                <td style="padding:6px 8px;">
-                                    <b>${g.nama}</b> ${isMe ? '<span style="background:#dcfce7; color:#15803d; font-size:9px; padding:1px 5px; border-radius:4px; font-weight:700;">🟢 Aktif</span>' : ''}<br>
-                                    <span style="color:#64748b;">${g.jabatan}</span>
+                            <tr>
+                                <td><span class="dev-role-pill role-guru">GURU</span></td>
+                                <td>
+                                    <b>${safeNama}</b><br>
+                                    <span class="dev-sub">${this._esc(g.jabatan)}</span>
                                 </td>
-                                <td style="padding:6px 8px; font-family:monospace;">${g.nip}</td>
-                                <td style="padding:6px 8px; text-align:center;">
-                                    <button onclick="App.devDeleteUser('guru', '${g.id}', '${g.nama}')" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; padding:3px 6px; border-radius:4px; font-size:10px; cursor:pointer;" title="Hapus User">
-                                        🗑️ Hapus
+                                <td class="dev-mono">${this._esc(g.nip)}</td>
+                                <td style="text-align:center;">
+                                    <button type="button" class="dev-delete-btn" onclick="App.devDeleteUser('guru', '${safeId}', '${safeNama}')" title="Hapus User">
+                                        Hapus
                                     </button>
                                 </td>
-                            </tr>
-                            `;
+                            </tr>`;
                         }).join('')}
                     </tbody>
                 </table>
             </div>
 
-            <button onclick="App.resetFactoryData()" class="btn btn-secondary" style="color:#dc2626; border-color:#fca5a5; margin-top:10px; width:100%; font-size:11px;">
-                🔄 Reset Semua Data ke Default Pabrik
+            <button type="button" onclick="App.resetFactoryData()" class="btn btn-secondary btn-block dev-reset-btn">
+                Reset Semua Data ke Default Pabrik
             </button>
         `;
+    },
+
+    async submitManualPoints(e) {
+        if (e) e.preventDefault();
+        const studentId = document.getElementById('devPointStudent').value;
+        const kategori = document.getElementById('devPointKategori').value;
+        const jumlah = parseInt(document.getElementById('devPointAmount').value, 10);
+        if (!studentId || !jumlah) {
+            App.showToast('Pilih siswa dan masukkan jumlah poin selain 0.');
+            return;
+        }
+        const btn = document.getElementById('btnDevAwardPoints');
+        if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+        const res = await ApiService.awardPoints(studentId, kategori, jumlah);
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Kirim Poin'; }
+
+        if (res && res.success && res.data) {
+            await ApiService.syncAll(false);
+            if (window.FriendsModule) FriendsModule.loadLeaderboard();
+            this.renderDeveloperTools();
+            App.renderFriendsList();
+            App.showToast(`Poin ${res.data.nama} diperbarui (${jumlah > 0 ? '+' : ''}${jumlah}, Total: ${res.data.poin} Poin).`);
+        } else {
+            App.showToast((res && res.message) || 'Gagal memperbarui poin.');
+        }
     },
 
     // 2. Modal Tambah Pengguna Baru

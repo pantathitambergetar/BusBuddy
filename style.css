@@ -2191,3 +2191,163 @@ body {
     padding: 5px 10px;
     min-height: 30px;
 }
+
+/* ==============================================================================
+   16. PANEL DEVELOPER (NAVY / CREAM / TANGERINE)
+   ============================================================================== */
+.dev-hero {
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 10px;
+    border-bottom: 3px solid var(--tangerine);
+}
+
+.dev-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.dev-hero p {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 4px;
+}
+
+.dev-stat-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.dev-stat-pill {
+    background: rgba(244, 238, 223, 0.14);
+    border: 1px solid rgba(244, 238, 223, 0.25);
+    color: var(--cream);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dev-actions-bar {
+    margin-bottom: 10px;
+}
+
+.dev-points-card {
+    background: #ffffff;
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.dev-section-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.dev-table-wrap {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--cream-border);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+}
+
+.dev-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: left;
+}
+
+.dev-table th {
+    background: var(--cream);
+    border-bottom: 1px solid var(--cream-border);
+    color: var(--navy);
+    padding: 7px 8px;
+    font-weight: 800;
+}
+
+.dev-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--cream);
+    vertical-align: middle;
+}
+
+.dev-row-system {
+    background: var(--cream-light);
+}
+
+.dev-role-pill {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.dev-role-pill.role-dev {
+    background: var(--navy);
+    color: var(--tangerine);
+}
+
+.dev-role-pill.role-siswa {
+    background: var(--tangerine-soft);
+    color: #9a3412;
+}
+
+.dev-role-pill.role-guru {
+    background: var(--cream);
+    color: var(--navy);
+}
+
+.dev-sub {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.dev-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--navy);
+}
+
+.dev-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+    margin-left: 4px;
+}
+
+.dev-dot.online {
+    background: #16a34a;
+}
+
+.dev-delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dev-reset-btn {
+    margin-top: 10px;
+    color: #b91c1c;
+    border-color: #fca5a5;
+}

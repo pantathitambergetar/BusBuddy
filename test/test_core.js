@@ -146,4 +146,10 @@ assert.ok(!ridesSrc.includes('Date.now().toString().slice(-6)'), 'rides.js tidak
 assert.ok(ridesSrc.includes('confirmSendRide') && ridesSrc.includes('rideConfirmModal'), 'rides.js harus memiliki modal konfirmasi sebelum mengirim nebeng');
 console.log('✅ 17. Anti-XSS escapeHtml & Modal Konfirmasi Nebeng: PASS');
 
-console.log('\n🎉 SEMUA 17 PENGUJIAN INTI BERHASIL! (ALL PASS)');
+// 18. Uji Rename Top Driver & Developer Pemberian Poin Manual
+const adminSrc = fs.readFileSync(require('path').join(__dirname, '../js/admin/admin.js'), 'utf8');
+assert.ok(friendsClientSrc.includes('Top Driver') && !friendsClientSrc.includes('Top Memberi'), 'Leaderboard harus memakai label Top Driver');
+assert.ok(friendsRouteSrc.includes("'/award-points'") && adminSrc.includes('submitManualPoints'), 'Panel developer harus mendukung pemberian poin manual');
+console.log('✅ 18. Top Driver & Developer Poin Manual: PASS');
+
+console.log('\n🎉 SEMUA 18 PENGUJIAN INTI BERHASIL! (ALL PASS)');
