@@ -270,7 +270,7 @@ const App = {
         if (!wrap) return;
         this.sheetState = state;
         if (sidebar) { sidebar.style.transition = ''; sidebar.style.height = ''; sidebar.style.maxHeight = ''; }
-        if (fabs) { fabs.style.transition = ''; fabs.style.bottom = ''; fabs.style.opacity = ''; }
+        if (fabs) { fabs.style.transition = ''; fabs.style.bottom = ''; fabs.style.top = ''; fabs.style.transform = ''; fabs.style.opacity = ''; }
         wrap.classList.remove('sheet-collapsed', 'sheet-full');
         if (state === 'collapsed') wrap.classList.add('sheet-collapsed');
         else if (state === 'full') wrap.classList.add('sheet-full');
@@ -278,7 +278,7 @@ const App = {
             RidesModule.isMobileExpanded = (state === 'full');
             RidesModule.renderFriendsList();
         }
-        if (window.MapView && MapView.map) setTimeout(() => MapView.map.invalidateSize(), 280);
+        if (window.MapView && MapView.map) setTimeout(() => MapView.map.invalidateSize(), 360);
     },
 
     setupMobileSheet() {
@@ -303,13 +303,26 @@ const App = {
 
         handle.addEventListener('touchmove', (e) => {
             lastDy = e.touches[0].clientY - startY;
-            const maxH = wrap.clientHeight * 0.94;
+            const wrapH = wrap.clientHeight || 1;
+            const maxH = wrapH * 0.95;
             const nextH = Math.max(36, Math.min(maxH, startH - lastDy));
             sidebar.style.height = `${nextH}px`;
             sidebar.style.maxHeight = `${nextH}px`;
+
             if (fabs) {
-                fabs.style.bottom = `${nextH + 12}px`;
-                fabs.style.opacity = nextH > wrap.clientHeight * 0.68 ? '0' : '1';
+                const maxBottom = Math.max(48, wrapH - fabs.offsetHeight - 10);
+                fabs.style.bottom = `${Math.min(maxBottom, nextH + 12)}px`;
+                const slideRatio = Math.max(0, Math.min(1, (nextH - wrapH * 0.55) / (wrapH * 0.3)));
+                fabs.style.transform = `translateX(${slideRatio * 84}px)`;
+                fabs.style.opacity = String(1 - slideRatio);
+            }
+
+            if (window.RidesModule) {
+                const wantExpanded = nextH > wrapH * 0.56;
+                if (RidesModule.isMobileExpanded !== wantExpanded) {
+                    RidesModule.isMobileExpanded = wantExpanded;
+                    RidesModule.renderFriendsList();
+                }
             }
         }, { passive: true });
 

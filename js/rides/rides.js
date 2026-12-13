@@ -217,7 +217,7 @@ const RidesModule = {
         const safeNama = this._esc(student.nama);
 
         return `
-            <div class="student-card" onclick="MapView.map && MapView.map.setView([${Number(focusLat) || SEKOLAH_DATA.lat}, ${Number(focusLng) || SEKOLAH_DATA.lng}], 16)">
+            <div class="student-card ${isOnline ? '' : 'student-card-offline'}" onclick="MapView.map && MapView.map.setView([${Number(focusLat) || SEKOLAH_DATA.lat}, ${Number(focusLng) || SEKOLAH_DATA.lng}], 16)">
                 ${bannerHtml}
                 <div class="student-header">
                     <div class="student-name">${safeNama}${friendIcon}</div>

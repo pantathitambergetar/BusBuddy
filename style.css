@@ -1446,13 +1446,14 @@ body {
         box-shadow: 0 -10px 28px rgba(24, 42, 74, 0.18);
         overflow: hidden;
         margin-top: 0;
-        transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: height 0.38s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.38s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-radius 0.25s ease;
     }
 
     .main-wrapper.view-split.sheet-full .sidebar {
-        height: 94%;
-        max-height: 94%;
+        height: 95%;
+        max-height: 95%;
         background: var(--cream);
+        border-radius: 14px 14px 0 0;
     }
 
     .main-wrapper.view-split.sheet-collapsed .sidebar {
@@ -1463,17 +1464,31 @@ body {
     .main-wrapper.view-split .floating-controls {
         bottom: calc(50% + 12px);
         right: 10px;
-        transition: bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.2s ease;
+        transition: bottom 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .main-wrapper.view-split.sheet-collapsed .floating-controls {
         bottom: 48px;
+        transform: translateX(0);
+        opacity: 1;
     }
 
     .main-wrapper.view-split.sheet-full .floating-controls {
+        bottom: auto;
+        top: 10px;
+        right: 10px;
         opacity: 0;
         pointer-events: none;
-        transform: translateX(16px);
+        transform: translateX(calc(100% + 24px));
+    }
+
+    @keyframes card-slide-up {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .student-card-offline {
+        animation: card-slide-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .mobile-sheet-handle {
