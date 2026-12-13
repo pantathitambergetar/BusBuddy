@@ -24,6 +24,7 @@ const App = {
         this.sosAlerts = StorageManager.loadCollection(StorageManager.KEYS.SOS);
 
         this.setupEventListeners();
+        this.setupMobileSheet();
         AuthModule.generateNewCaptcha();
         this.checkRememberMe();
         this.checkAuthStatus();
@@ -259,16 +260,57 @@ const App = {
     copyLocationLink() { EmergencyModule.copyLink(); },
     renderEmergencyContacts() { EmergencyModule.renderContacts(); },
 
-    // 7. Pengatur Tampilan Khusus Layar HP (Mobile View Switcher)
+    // 7. Pengatur Tampilan Khusus Layar HP (Mobile View Switcher & Bottom Sheet)
+    sheetState: 'half',
+
+    setSheetState(state) {
+        const wrap = document.querySelector('.main-wrapper');
+        if (!wrap) return;
+        this.sheetState = state;
+        wrap.classList.remove('sheet-collapsed', 'sheet-full');
+        if (state === 'collapsed') wrap.classList.add('sheet-collapsed');
+        else if (state === 'full') wrap.classList.add('sheet-full');
+        if (window.RidesModule) {
+            RidesModule.isMobileExpanded = (state === 'full') || wrap.classList.contains('view-list-only');
+            RidesModule.renderFriendsList();
+        }
+        if (window.MapView && MapView.map) setTimeout(() => MapView.map.invalidateSize(), 280);
+    },
+
+    setupMobileSheet() {
+        const handle = document.querySelector('.mobile-sheet-handle');
+        if (!handle) return;
+        let startY = 0;
+        let skipClick = false;
+        handle.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+        handle.addEventListener('touchend', (e) => {
+            const dy = e.changedTouches[0].clientY - startY;
+            if (dy < -30) {
+                skipClick = true;
+                this.setSheetState(this.sheetState === 'collapsed' ? 'half' : 'full');
+            } else if (dy > 30) {
+                skipClick = true;
+                this.setSheetState(this.sheetState === 'full' ? 'half' : 'collapsed');
+            }
+        });
+        handle.addEventListener('click', () => {
+            if (skipClick) { skipClick = false; return; }
+            const next = this.sheetState === 'half' ? 'full' : (this.sheetState === 'full' ? 'collapsed' : 'half');
+            this.setSheetState(next);
+        });
+    },
+
     setMobileView(mode) {
         const wrap = document.querySelector('.main-wrapper');
         if (!wrap) return;
-        wrap.classList.remove('view-split', 'view-list-only', 'view-map-only');
+        wrap.classList.remove('view-split', 'view-list-only', 'view-map-only', 'sheet-collapsed', 'sheet-full');
+        this.sheetState = 'half';
         document.querySelectorAll('.mobile-view-btn').forEach(b => b.classList.remove('active'));
         if (mode === 'list') {
             wrap.classList.add('view-list-only');
             const b = document.getElementById('btnViewList');
             if (b) b.classList.add('active');
+            if (window.RidesModule) { RidesModule.isMobileExpanded = true; RidesModule.renderFriendsList(); }
         } else if (mode === 'map') {
             wrap.classList.add('view-map-only');
             const b = document.getElementById('btnViewMap');
@@ -277,6 +319,7 @@ const App = {
             wrap.classList.add('view-split');
             const b = document.getElementById('btnViewSplit');
             if (b) b.classList.add('active');
+            if (window.RidesModule) { RidesModule.isMobileExpanded = false; RidesModule.renderFriendsList(); }
         }
         if (window.MapView && MapView.map) {
             setTimeout(() => MapView.map.invalidateSize(), 150);

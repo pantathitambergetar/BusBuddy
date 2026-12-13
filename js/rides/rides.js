@@ -4,6 +4,9 @@
 const RidesModule = {
     activeNebeng: null, pendingWaLink: null, finishedWaLink: null,
 
+    _lastCardsHtml: '',
+    isMobileExpanded: false,
+
     _esc(val) {
         return window.SecurityUtil ? SecurityUtil.escapeHtml(val) : String(val ?? '');
     },
@@ -128,10 +131,11 @@ const RidesModule = {
         if (recBox) recBox.style.display = '';
 
         const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+        const showOnlyOnline = isMobile && !this.isMobileExpanded;
         const allOthers = App.studentsData.filter(s => {
             if (currentId && s.id === currentId) return false;
             if (currentNisn && s.nisn === currentNisn) return false;
-            if (isMobile && (s.status || '').toLowerCase() !== 'online') return false;
+            if (showOnlyOnline && (s.status || '').toLowerCase() !== 'online') return false;
             if (App.filterJarakKm !== null && NavigationModule.userCoords) {
                 if ((s.status || '').toLowerCase() !== 'online') return false;
                 const dist = NavigationModule.getDistanceKm(NavigationModule.userCoords[0], NavigationModule.userCoords[1], s.lat, s.lng);
@@ -155,7 +159,9 @@ const RidesModule = {
 
         if (allOthers.length === 0) {
             this._lastCardsHtml = '';
-            const msg = isMobile ? 'Belum ada teman online saat ini' : 'Tidak ada teman di radius ini';
+            const msg = showOnlyOnline
+                ? 'Belum ada teman online saat ini. Geser garis ke atas untuk lihat semua teman.'
+                : 'Tidak ada teman di radius ini';
             container.innerHTML = `<div class="empty-state-box"><b>${msg}</b></div>`;
             return;
         }
